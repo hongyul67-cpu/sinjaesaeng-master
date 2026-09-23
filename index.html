@@ -140,6 +140,26 @@ body{
 .dots i.done{background:var(--lav)}
 .dots i.now{background:var(--gold);transform:scale(1.4)}
 
+/* ── 문제 풀기 머리 · 번호판 ── */
+.qlabel{display:flex;gap:6px;align-items:center;min-width:0;flex:1;justify-content:center;overflow:hidden}
+.qlabel .pill{white-space:nowrap}
+.qlabel #quizTag{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qprog{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:14px;color:var(--dim)}
+.qprog .bar{margin:0;flex:1 1 120px}
+.qprog b{color:var(--ink)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px;
+  background:#fff;border-radius:20px;padding:12px;box-shadow:var(--sh);margin:0 0 12px}
+.qn{height:36px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--dim);
+  font-family:'Jua',inherit;font-size:14px;cursor:pointer;padding:0}
+.qn.done{background:var(--lav);border-color:var(--lav);color:#fff}
+.qn.ok{background:var(--mint-d);border-color:var(--mint-d);color:#fff}
+.qn.ng{background:var(--pink-d);border-color:var(--pink-d);color:#fff}
+.qn.seen{background:var(--bg2);border-color:var(--sky)}
+.qn.now{outline:3px solid var(--gold);outline-offset:1px;color:var(--ink)}
+.qn.done.now,.qn.ok.now,.qn.ng.now{color:#fff}
+.modeHelp{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:13px;color:var(--dim);margin:4px 0 14px}
+.modeHelp b{color:var(--ink);font-family:'Jua',inherit;font-weight:400}
+
 /* ── 결과 ── */
 .score{text-align:center;padding:8px 0 4px}
 .score .big{font-family:'Gaegu',sans-serif;font-size:64px;line-height:1;color:var(--lav-d)}
@@ -249,6 +269,12 @@ body{
         font-size:.85rem;cursor:pointer">📽️ 수업 슬라이드 열기 (선생님용) →</button>
     </div>
 
+    <div class="modeHelp">
+      <span><b>📖 학습</b> 보기를 누르면 바로 정답·해설</span>
+      <span><b>🏁 시험</b> 다 풀고 한 번에 채점</span>
+      <span>번호판으로 앞뒤 이동 · <b>푼 만큼만 제출</b>해도 채점돼요</span>
+    </div>
+
     <div id="chapList" class="grid"></div>
 
     <!-- 기출은 회차 그대로 푸는 것이라 단원 목록과 섞지 않고 따로 둔다.
@@ -256,11 +282,8 @@ body{
     <div id="examWrap" class="hidden">
       <h2 style="margin:26px 0 10px;font-size:20px">📜 기출문제 <span class="pill warm" id="examRoundN"></span></h2>
       <div style="color:var(--dim);font-size:13.5px;margin:-4px 0 12px">
-        회차를 골라 <b>배우기</b>로 정답·해설을 먼저 보고, 준비되면 <b>회차 시험</b>으로 60문항을 실제 시험처럼 풀어 보세요.
+        회차 그대로 60문항입니다. <b>회차 시험</b>은 문제·보기 차례를 섞어 냅니다(수업용 링크로 들어오면 교재 차례 그대로).
       </div>
-      <label style="display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:13.5px">
-        <input type="checkbox" id="examMix" checked> 문제·보기 순서 섞기</label>
-      <div id="examMixNote" style="color:var(--dim);font-size:12.5px;margin:0 0 12px;line-height:1.6"></div>
       <div id="examList" class="grid"></div>
     </div>
 
@@ -285,33 +308,23 @@ body{
     </div>
   </section>
 
-  <!-- ── 배우기 ── -->
-  <section id="scLearn" class="hidden">
-    <div class="qhead" style="margin:18px 0 4px">
-      <button class="btn ghost sm" onclick="go('Home')">← 처음으로</button>
-      <span class="pill" id="learnTag"></span>
-    </div>
-    <div class="bar"><i id="learnBar" style="width:0%"></i></div>
-    <div class="card" id="learnBody"></div>
-    <div class="navrow">
-      <button class="btn ghost" id="learnPrev">← 이전</button>
-      <span class="pill" id="learnPos"></span>
-      <button class="btn sky" id="learnNext">다음 →</button>
-    </div>
-  </section>
-
-  <!-- ── 문제 풀기(연습·시험 공용) ── -->
+  <!-- ── 문제 풀기(학습·시험 공용) ── -->
   <section id="scQuiz" class="hidden">
-    <div class="qhead" style="margin:18px 0 8px">
-      <button class="btn ghost sm" onclick="quitQuiz()">← 그만두기</button>
-      <span class="pill" id="quizTag"></span>
-      <span class="pill good" id="quizScore"></span>
+    <div class="qhead" style="margin:18px 0 8px;flex-wrap:nowrap">
+      <button class="btn ghost sm" onclick="quitQuiz()">← 나가기</button>
+      <span class="qlabel"><span class="pill" id="quizMode"></span><span class="pill" id="quizTag"></span></span>
+      <button class="btn peach sm" id="quizSubmit">✅ 제출</button>
     </div>
-    <div class="dots" id="quizDots"></div>
+    <div class="qprog">
+      <div class="bar"><i id="quizBar" style="width:0%"></i></div>
+      <span id="quizInfo"></span>
+      <button class="btn ghost sm" id="gridBtn">🔢 번호로 이동</button>
+    </div>
+    <div class="qgrid hidden" id="quizGrid"></div>
     <div class="card" id="quizBody"></div>
     <div class="navrow">
-      <span></span>
-      <button class="btn mint hidden" id="quizNext">다음 →</button>
+      <button class="btn ghost" id="quizPrev">← 이전</button>
+      <button class="btn sky" id="quizNext">다음 →</button>
     </div>
   </section>
 
@@ -368,7 +381,7 @@ const load = (k,d)=>{ try{ return JSON.parse(localStorage.getItem(KEY+k)) ?? d; 
 const save = (k,v)=>{ try{ localStorage.setItem(KEY+k, JSON.stringify(v)); }catch(e){} };
 
 /* ── 화면 전환 ── */
-const SCENES = ['Home','Concept','Learn','Quiz','Result','Wrong'];
+const SCENES = ['Home','Concept','Quiz','Result','Wrong'];
 function go(name){
   SCENES.forEach(s => $('sc'+s).classList.toggle('hidden', s!==name));
   window.scrollTo({top:0,behavior:'smooth'});
@@ -462,23 +475,16 @@ function renderHome(){
       + '<div class="puff" style="background:'+PUFFS[gi%PUFFS.length]+'"></div>'
       + '<span class="tag">'+esc(g.part.split(' ').slice(0,2).join(' '))+'</span>'
       + '<h3>'+esc(g.chap.replace(/^CHAPTER \d+\s*/,''))+'</h3>'
-      + '<div class="meta">'+g.qs.length+'문항 · 배우기 '+pct+'%'+(b!=null?' · 최고 '+b+'점':'')+'</div>'
+      + '<div class="meta">'+g.qs.length+'문항 · 학습 '+pct+'%'+(b!=null?' · 최고 '+b+'점':'')+'</div>'
       + '<div class="bar"><i style="width:'+pct+'%"></i></div>'
       + '<div class="acts">'
       +   (cpOf(gi) ? '<button class="btn peach sm" onclick="openConcept('+gi+')">📚 개념</button>' : '')
-      +   '<button class="btn sky sm" onclick="startLearn('+gi+')">📖 배우기</button>'
-      +   '<button class="btn mint sm" onclick="startPractice('+gi+')">✏️ 연습 8문항</button>'
+      +   '<button class="btn sky sm" onclick="startLearn('+gi+')">📖 학습</button>'
+      +   '<button class="btn mint sm" onclick="startChapExam('+gi+')">🏁 시험</button>'
       + '</div></div>';
   }).join('');
   /* ── 기출 회차 ── */
   $('exN').textContent = EFLAT.length;
-  const mixBox=$('examMix'), mixNote=$('examMixNote');
-  if(mixBox && !mixBox.dataset.set){
-    mixBox.dataset.set='1'; mixBox.checked = !fixMode();
-    if(mixNote) mixNote.innerHTML = fixMode()
-      ? '🎓 <b>수업용 링크</b>로 들어왔습니다. 꺼 두면 교재 번호 차례 그대로라 «12번 보세요» 가 그대로 통합니다. 켜더라도 오늘 이 링크로 들어온 학생은 모두 같은 순서를 받습니다.'
-      : '회차에 든 문제는 그대로이고 나오는 <b>차례</b>와 <b>보기 차례</b>만 바뀝니다. 같은 회차를 다시 풀어도 «정답은 3번» 을 외우게 되지 않습니다.';
-  }
   $('examWrap').classList.toggle('hidden', !EXAM.length);
   $('examRoundN').textContent = EXAM.length + '회차';
   $('examList').innerHTML = EXAM.map((g,ei)=>{
@@ -490,11 +496,11 @@ function renderHome(){
       + '<div class="puff" style="background:'+PUFFS[ei%PUFFS.length]+'"></div>'
       + '<span class="tag">'+esc(g.year+'년')+'</span>'
       + '<h3>'+esc(g.chap.replace(/^\d{4}년\s*/,''))+'</h3>'
-      + '<div class="meta">'+g.qs.length+'문항 · 배우기 '+pct+'%'+(b!=null?' · 최고 '+b+'점':'')+'</div>'
+      + '<div class="meta">'+g.qs.length+'문항 · 학습 '+pct+'%'+(b!=null?' · 최고 '+b+'점':'')+'</div>'
       + '<div class="bar"><i style="width:'+pct+'%"></i></div>'
       + '<div class="acts">'
-      +   '<button class="btn sky sm" onclick="startLearn(\''+key+'\')">📖 배우기</button>'
-      +   '<button class="btn peach sm" onclick="startRoundExam('+ei+')">🏁 회차 시험</button>'
+      +   '<button class="btn sky sm" onclick="startLearn(\''+key+'\')">📖 학습</button>'
+      +   '<button class="btn mint sm" onclick="startRoundExam('+ei+')">🏁 회차 시험</button>'
       + '</div></div>';
   }).join('');
 
@@ -505,81 +511,42 @@ function renderHome(){
 }
 
 /* =========================================================
-   배우기 — 정답과 해설을 처음부터 다 보여 준다
-   ========================================================= */
-let LN = {gi:0, i:0};
-function startLearn(gi){
-  LN = {gi:gi, i: load('learnAt',{})[gi] || 0, show:false};
-  go('Learn'); drawLearn();
-}
-/* 배우기에서도 정답은 눌러야 열린다 — 수업에서 다 같이 답을 찾아본 뒤에 확인하기 위해서다. */
-function revealLearn(){
-  LN.show = true;
-  drawLearn();
-}
-function drawLearn(){
-  const g = grp(LN.gi), q = g.qs[LN.i];
-  const fq = Object.assign({}, q, {gi:LN.gi, qi:LN.i});
-  $('learnTag').textContent = g.chap.replace(/^CHAPTER \d+\s*/,'');
-  $('learnPos').textContent = (LN.i+1) + ' / ' + g.qs.length;
-  $('learnBar').style.width = Math.round((LN.i+1)/g.qs.length*100) + '%';
-
-  let html = '<div class="qhead"><span class="pill">'+q.no+'번</span></div>';
-  html += '<div class="qtext">'+esc(q.q)+'</div>' + imgTag(q.img,'qimg');
-  const show = !!LN.show;
-  q.ch.forEach((c,i)=>{
-    const on = show && (i+1)===q.a;
-    /* 열기 전에는 정답 표시를 아예 넣지 않는다 — 색만 지우면 소스에서 답이 보인다 */
-    html += '<div class="choice '+(on?'hit':'')+'" style="cursor:default"><span class="no">'+CIRC[i]+'</span><span>'
-      + esc(c) + (on?' <b style="color:var(--mint-d)">← 정답</b>':'') + '</span></div>';
-  });
-  /* 버튼 이름은 '정답 확인' 그대로 둔다 — 학생이 익힌 이름이다.
-     (수업 모드는 걷어냈다. 교실 화면은 수업 슬라이드로 따로 연다.) */
-  html += show ? exHtml(q)
-    : '<button class="btn mint" style="width:100%;margin-top:14px" onclick="revealLearn()">정답 확인</button>';
-  $('learnBody').innerHTML = html;
-  fillImgs($('learnBody'));
-
-  const seen = load('seen',{}); seen[qid(fq)] = 1; save('seen',seen);
-  const at = load('learnAt',{}); at[LN.gi] = LN.i; save('learnAt',at);
-
-  $('learnPrev').disabled = LN.i===0;
-  $('learnNext').textContent = (LN.i===g.qs.length-1) ? '다 봤어요 ✨' : '다음 →';
-}
-$('learnPrev').onclick = ()=>{ if(LN.i>0){ LN.i--; LN.show=false; drawLearn(); } };
-$('learnNext').onclick = ()=>{
-  const g = grp(LN.gi);
-  if(LN.i < g.qs.length-1){ LN.i++; LN.show=false; drawLearn(); }
-  else {
-    if(window.FX && FX.banner) FX.banner(isX(LN.gi) ? '이 회차 배우기 완료! 🎉' : '이 단원 배우기 완료! 🎉');
-    const at = load('learnAt',{}); at[LN.gi] = 0; save('learnAt',at);
-    renderHome(); go('Home');
-  }
-};
-
-/* =========================================================
-   문제 풀기 — 연습(즉시 채점) / 종합시험(끝나고 채점)
+   문제 풀기 — 두 가지 모드, 한 화면
+     📖 학습 : 보기를 누르면 바로 정답·해설. 단원·회차 전 문항을 교재 순서대로.
+     🏁 시험 : 끝나고 채점. 답은 언제든 바꿀 수 있다.
+   둘 다 번호판으로 앞뒤를 오가고, 오른쪽 위 「제출」로 푼 만큼만 채점한다.
    ========================================================= */
 let Q = null;
-function startPractice(gi){
-  const pool = FLAT.filter(q=>q.gi===gi);
-  Q = { mode:'practice', gi:gi,
-        label: BANK[gi].chap.replace(/^CHAPTER \d+\s*/,'') + ' — 연습',
-        list: shuffle(pool).slice(0, Math.min(8,pool.length)),
-        i:0, pick:[], t0:Date.now() };
+const lblOf = g => g.chap.replace(/^CHAPTER \d+\s*/,'');
+
+function runQuiz(o){
+  Q = Object.assign({ i:0, pick:[], show:[], t0:Date.now() }, o);
+  /* 번호판 — 문항이 적거나 화면이 넓으면 펼쳐 두고, 휴대폰에서 60문항이면 접어 둔다 */
+  Q.grid = Q.list.length <= 20 || window.innerWidth >= 760;
   go('Quiz'); drawQuiz();
+}
+
+/* 학습 — 단원(숫자 gi)·기출 회차('x0') 전 문항을 교재 순서대로. 보던 자리에서 이어 본다. */
+function startLearn(gi){
+  const g = grp(gi);
+  const pool = (isX(gi) ? EFLAT : FLAT).filter(q=>q.gi===gi);
+  const at = load('learnAt',{})[gi] || 0;
+  runQuiz({ mode:'learn', gi:gi, label:lblOf(g), list:pool, i: Math.min(at, pool.length-1),
+            keepAt:true, again:'startLearn('+JSON.stringify(gi)+')' });
+}
+/* 단원 시험 — 그 단원에서 20문항(적으면 전부) */
+function startChapExam(gi){
+  const pool = FLAT.filter(q=>q.gi===gi);
+  runQuiz({ mode:'test', gi:gi, label:lblOf(BANK[gi])+' — 시험',
+            list: shuffle(pool).slice(0, Math.min(20,pool.length)), again:'startChapExam('+gi+')' });
 }
 function startExam(){
-  Q = { mode:'exam', gi:null, label:'종합시험',
-        list: shuffle(FLAT).slice(0, Math.min(20,FLAT.length)),
-        i:0, pick:[], t0:Date.now() };
-  go('Quiz'); drawQuiz();
+  runQuiz({ mode:'test', gi:null, label:'종합시험',
+            list: shuffle(FLAT).slice(0, Math.min(20,FLAT.length)), again:'startExam()' });
 }
 /* ── 기출 회차 시험 ─────────────────────────────────────────
-   회차에 든 문제는 그대로 두고 «나오는 차례»와 «보기 차례»만 바꾼다(스위치로 끌 수 있다).
-   수업용 링크(?fix=…)로 들어오면 기본이 «섞지 않음» — 교재 번호가 그대로라
-   "12번 보세요" 가 통한다. 켜더라도 그날 시드로 우리끼리 난수를 만들어 쓰므로
-   학생 전원이 같은 순서를 받는다. */
+   회차에 든 문제는 그대로 두고 «나오는 차례»와 «보기 차례»만 바꾼다.
+   수업용 링크(?fix=…)로 들어오면 섞지 않는다 — 교재 번호가 그대로라 "12번 보세요" 가 통한다. */
 function fixMode(){ return !!(window.FixOrder && window.FixOrder.on); }
 function mixRnd(key){
   if(!fixMode()) return Math.random;
@@ -608,68 +575,148 @@ function mixChoices(q,rnd){
   });
 }
 function startRoundExam(ei, mix){
-  const g = EXAM[ei];
-  const box = $('examMix');
-  const on = (mix==null) ? !!(box && box.checked) : !!mix;
+  const on = (mix==null) ? !fixMode() : !!mix;
   let list = EFLAT.filter(q=>q.gi==='x'+ei);
   if(on){ const rnd=mixRnd('x'+ei); list = shuffledBy(list,rnd).map(q=>mixChoices(q,rnd)); }
-  Q = { mode:'exam', gi:'x'+ei, label: g.chap, list: list,
-        i:0, pick:[], t0:Date.now(), again:'startRoundExam('+ei+','+(on?'true':'false')+')' };
-  go('Quiz'); drawQuiz();
+  runQuiz({ mode:'test', gi:'x'+ei, label: EXAM[ei].chap, list: list,
+            again:'startRoundExam('+ei+','+(on?'true':'false')+')' });
 }
-function quitQuiz(){ if(confirm('그만두면 지금까지 푼 것은 저장되지 않아요. 나갈까요?')){ Q=null; renderHome(); go('Home'); } }
+
+const answeredN = () => Q.list.reduce((n,_,i)=> n + (Q.pick[i]!=null ? 1 : 0), 0);
+
+function quitQuiz(){
+  /* 학습 모드는 푼 것이 이미 오답노트·진도에 남아 있어 그냥 나간다 */
+  const n = answeredN();
+  if(Q.mode==='test' && n && !confirm('푼 문제 '+n+'개가 채점되지 않고 사라져요.\n\n채점하려면 [취소] → 오른쪽 위 「제출」을 누르세요.\n그냥 나갈까요?')) return;
+  Q=null; renderHome(); go('Home');
+}
 
 function drawQuiz(){
-  const q = Q.list[Q.i], practice = Q.mode==='practice';
+  const q = Q.list[Q.i], learn = Q.mode==='learn', n = Q.list.length;
+  const shown = learn && Q.show[Q.i], pick = Q.pick[Q.i];
   $('quizTag').textContent = Q.label;
-  /* 시험 중에는 점수를 감춘다 — 보이면 시험이 아니라 연습이 된다 */
-  const sc = $('quizScore');
-  if(practice){ sc.classList.remove('hidden'); sc.textContent = '맞은 개수 ' + Q.pick.filter((p,i)=>p===Q.list[i].a).length; }
-  else { sc.classList.add('hidden'); }
+  $('quizMode').textContent = learn ? '📖 학습' : '🏁 시험';
+  $('quizMode').className = 'pill ' + (learn ? '' : 'warm');
 
-  $('quizDots').innerHTML = Q.list.map((_,i)=>
-    '<i class="'+(i<Q.i?'done':'')+(i===Q.i?' now':'')+'"></i>').join('');
+  /* 학습 모드는 맞은 개수를 보여 주고, 시험 중에는 감춘다 — 보이면 시험이 아니다 */
+  const done = answeredN();
+  const ok = Q.list.filter((x,i)=>Q.pick[i]===x.a).length;
+  $('quizInfo').innerHTML = '<b>'+(Q.i+1)+'</b> / '+n+' · 푼 문제 <b>'+done+'</b>'
+    + (learn && done ? ' · 맞음 <b style="color:var(--good)">'+ok+'</b>' : '');
+  $('quizBar').style.width = Math.round(done/n*100)+'%';
+  $('gridBtn').textContent = Q.grid ? '🔢 번호판 접기' : '🔢 번호로 이동';
 
-  $('quizBody').innerHTML =
-    '<div class="qhead"><span class="pill">'+(Q.i+1)+' / '+Q.list.length+'</span>'
-    + (practice ? '<span class="pill warm">'+esc(q.chap.replace(/^CHAPTER \d+\s*/,''))+'</span>' : '')
+  const grid = $('quizGrid');
+  grid.classList.toggle('hidden', !Q.grid);
+  if(Q.grid){
+    grid.innerHTML = Q.list.map((x,i)=>{
+      let c = '';
+      if(learn && Q.show[i]) c = Q.pick[i]==null ? 'seen' : (Q.pick[i]===x.a ? 'ok' : 'ng');
+      else if(Q.pick[i]!=null) c = 'done';
+      return '<button class="qn '+c+(i===Q.i?' now':'')+'" data-i="'+i+'">'+(i+1)+'</button>';
+    }).join('');
+  }
+
+  let html = '<div class="qhead"><span class="pill">'+(Q.i+1)+'번</span>'
+    + (learn && !isX(q.gi) && Q.gi==null ? '<span class="pill warm">'+esc(lblOf(q))+'</span>' : '')
     /* 기출은 교재가 뺀 번호가 있어 자리 번호와 교재 번호가 어긋난다. 교재 번호를 같이 보여 준다. */
-    + (isX(Q.gi) ? '<span class="pill">교재 '+q.no+'번</span>' : '')
-    + '</div>' + qCard(q);
-
+    + (isX(q.gi) ? '<span class="pill">교재 '+q.no+'번</span>' : '')
+    + '</div>' + '<div class="qtext">'+esc(q.q)+'</div>' + imgTag(q.img,'qimg') + '<div>';
+  q.ch.forEach((c,i)=>{
+    const no = i+1;
+    let cls = '';
+    /* 정답 표시는 열었을 때만 HTML 에 넣는다 — 색만 지우면 소스에서 답이 보인다 */
+    if(shown){ if(no===q.a) cls='hit'; else if(no===pick) cls='miss'; }
+    else if(no===pick) cls='pick';
+    html += '<button class="choice '+cls+'" data-i="'+no+'"'+(shown?' disabled':'')+'><span class="no">'+CIRC[i]+'</span><span>'
+      + esc(c) + (shown && no===q.a ? ' <b style="color:var(--mint-d)">← 정답</b>' : '') + '</span></button>';
+  });
+  html += '</div>';
+  if(shown) html += exHtml(q);
+  /* 학습 모드에서 고르지 않고 답만 보고 싶을 때 — 교실에서 다 같이 풀어 본 뒤 여는 용도.
+     이름은 학생이 익힌 「정답 확인」 그대로 둔다. */
+  else if(learn) html += '<button class="btn ghost sm" style="margin-top:10px" id="peekBtn">정답 확인</button>';
+  $('quizBody').innerHTML = html;
   fillImgs($('quizBody'));
-  $('quizNext').classList.add('hidden');
-  Array.from($('quizBody').querySelectorAll('.choice')).forEach(b=>{
+
+  $('quizBody').querySelectorAll('.choice:not([disabled])').forEach(b=>{
     b.onclick = ()=> answer(parseInt(b.dataset.i,10), b);
   });
+  if($('peekBtn')) $('peekBtn').onclick = ()=>{ Q.show[Q.i]=true; drawQuiz(); };
+
+  /* 배우기 진도·이어 보기 자리 */
+  if(learn){
+    const seen = load('seen',{}); seen[qid(q)] = 1; save('seen',seen);
+    if(Q.keepAt){ const at = load('learnAt',{}); at[Q.gi] = Q.i; save('learnAt',at); }
+  }
+
+  $('quizPrev').disabled = Q.i===0;
+  const last = Q.i===n-1;
+  $('quizNext').textContent = last ? '제출하고 채점 ✅' : '다음 →';
+  $('quizNext').className = 'btn ' + (last ? 'peach' : 'sky');
+  $('quizSubmit').textContent = '✅ 제출 ('+done+'/'+n+')';
 }
 
 function answer(pickNo, el){
-  const q = Q.list[Q.i], practice = Q.mode==='practice';
+  const q = Q.list[Q.i], first = Q.pick[Q.i]==null;
   Q.pick[Q.i] = pickNo;
-  const btns = Array.from($('quizBody').querySelectorAll('.choice'));
-  btns.forEach(b=>{ b.disabled = true; b.onclick = null; });
-
-  if(practice){
+  if(Q.mode==='learn'){
     const ok = pickNo === q.a;
-    btns[q.a-1].classList.add('hit');
-    if(!ok) el.classList.add('miss');
-    if(window.FX){
-      if(ok){ FX.burst && FX.burst(el); FX.punch && FX.punch(el); }
-      else  { FX.shake && FX.shake(el); }
+    Q.show[Q.i] = true;
+    if(ok) dropWrong(q); else noteWrong(q, pickNo);
+    drawQuiz();
+    const btn = $('quizBody').querySelector('.choice[data-i="'+pickNo+'"]');
+    if(window.FX && btn){
+      if(ok){ FX.burst && FX.burst(btn); FX.punch && FX.punch(btn); }
+      else  { FX.shake && FX.shake(btn); }
     }
-    if(!ok) noteWrong(q, pickNo);
-    $('quizBody').insertAdjacentHTML('beforeend', exHtml(q));
-    fillImgs($('quizBody'));
-    $('quizScore').textContent = '맞은 개수 ' + Q.pick.filter((p,i)=>p===Q.list[i].a).length;
-  }else{
-    /* 시험 — 정답도 해설도 연출도 전부 감춘다 */
-    el.classList.add('pick');
+    return;
   }
-  const btn = $('quizNext');
-  btn.classList.remove('hidden');
-  btn.textContent = (Q.i === Q.list.length-1) ? '결과 보기 🏁' : '다음 →';
-  btn.onclick = ()=>{ if(Q.i < Q.list.length-1){ Q.i++; drawQuiz(); } else finish(); };
+  /* 시험 — 정답·해설·연출은 감춘다. 처음 고른 것이면 잠깐 뒤 다음 문항으로 넘겨 준다
+     (답을 바꾸는 중이면 넘기지 않는다) */
+  drawQuiz();
+  if(first && Q.i < Q.list.length-1){
+    const at = Q.i;
+    setTimeout(()=>{ if(Q && Q.i===at){ Q.i++; drawQuiz(); } }, 380);
+  }
+}
+
+function moveQuiz(d){
+  const j = Q.i + d;
+  if(j<0) return;
+  if(j>=Q.list.length){ submitQuiz(); return; }
+  Q.i = j; drawQuiz();
+  $('quizBody').scrollIntoView({block:'nearest'});
+}
+$('quizPrev').onclick = ()=> moveQuiz(-1);
+$('quizNext').onclick = ()=> moveQuiz(1);
+$('quizSubmit').onclick = ()=> submitQuiz();
+$('gridBtn').onclick = ()=>{ Q.grid = !Q.grid; drawQuiz(); };
+$('quizGrid').onclick = e=>{
+  const b = e.target.closest('.qn'); if(!b) return;
+  Q.i = +b.dataset.i;
+  /* 휴대폰에서 60문항 번호판은 화면을 다 덮는다 — 고르면 접어서 문제가 바로 보이게 */
+  if(window.innerWidth < 760 && Q.list.length > 20) Q.grid = false;
+  drawQuiz();
+};
+/* PC — ←/→ 이동, 1~4 보기 고르기 */
+document.addEventListener('keydown', e=>{
+  if(!Q || $('scQuiz').classList.contains('hidden')) return;
+  if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName||'') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key==='ArrowLeft'){ e.preventDefault(); moveQuiz(-1); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); if(Q.i<Q.list.length-1) moveQuiz(1); }
+  else if(/^[1-4]$/.test(e.key)){
+    const b = $('quizBody').querySelector('.choice[data-i="'+e.key+'"]:not([disabled])');
+    if(b) b.click();
+  }
+});
+
+/* 푼 만큼만 채점한다. 안 푼 문제는 점수에서 빠진다. */
+function submitQuiz(){
+  const n = answeredN(), total = Q.list.length;
+  if(!n){ alert('아직 푼 문제가 없어요.\n보기를 하나라도 골라야 채점할 수 있어요.'); return; }
+  if(n<total && !confirm('안 푼 문제가 '+(total-n)+'개 있어요.\n푼 '+n+'문항만 채점할까요?')) return;
+  finish();
 }
 
 /* ── 오답노트 저장 ── */
@@ -691,31 +738,40 @@ function dropWrong(q){
    결과
    ========================================================= */
 function finish(){
-  const total = Q.list.length;
+  const all = Q.list.length;
   const wrongs = [];
-  let correct = 0;
+  let correct = 0, total = 0;               // total = 실제로 푼 문항 수(안 푼 것은 빼고 채점)
   Q.list.forEach((q,i)=>{
-    if(Q.pick[i]===q.a){ correct++; if(Q.mode==='practice') dropWrong(q); }
-    else { wrongs.push({q:q, pick:Q.pick[i]}); if(Q.mode==='exam') noteWrong(q, Q.pick[i]); }
+    if(Q.pick[i]==null) return;
+    total++;
+    if(Q.pick[i]===q.a){ correct++; if(Q.mode==='test') dropWrong(q); }
+    else { wrongs.push({q:q, pick:Q.pick[i]}); if(Q.mode==='test') noteWrong(q, Q.pick[i]); }
   });
+  const skip = all - total;
   const score = Math.round(correct/total*100);
   const dur = Math.round((Date.now()-Q.t0)/1000);
+  const modeName = Q.mode==='learn' ? '학습' : '시험';
 
-  if(Q.gi!=null){ const b=load('best',{}); if((b[Q.gi]||0) < score){ b[Q.gi]=score; save('best',b); } }
+  /* 최고 점수는 다 풀었을 때만 남긴다 — 1문항만 풀고 100점이 되면 의미가 없다 */
+  if(Q.gi!=null && !skip && !Q.from){ const b=load('best',{}); if((b[Q.gi]||0) < score){ b[Q.gi]=score; save('best',b); } }
 
   $('resScore').textContent = score + '점';
-  $('resSub').textContent = Q.label + ' · ' + correct + ' / ' + total + '문항 · ' + Math.floor(dur/60) + '분 ' + (dur%60) + '초';
+  $('resSub').textContent = Q.label + ' (' + modeName + ') · ' + correct + ' / ' + total + '문항'
+    + (skip ? ' · 안 푼 ' + skip + '문항 제외' : '') + ' · ' + Math.floor(dur/60) + '분 ' + (dur%60) + '초';
   /* FX.starsFor 는 점수가 아니라 '틀린 개수'를 받아 별 개수(0~3)를 돌려준다 */
   const missN = total - correct;
-  const starN = (window.FX && FX.starsFor) ? FX.starsFor(missN)
-              : (missN===0 ? 3 : missN<=2 ? 2 : missN<=5 ? 1 : 0);
+  /* 푼 만큼만 채점하므로 틀린 개수만으로는 별이 후해진다(2문항 다 틀려도 ⭐⭐) — 점수로도 한 번 더 누른다 */
+  const byScore = score>=90 ? 3 : score>=70 ? 2 : score>=50 ? 1 : 0;
+  const starN = Math.min(byScore, (window.FX && FX.starsFor) ? FX.starsFor(missN)
+              : (missN===0 ? 3 : missN<=2 ? 2 : missN<=5 ? 1 : 0));
   $('resStars').textContent = '⭐'.repeat(starN) + '☆'.repeat(3-starN);
 
   /* Rank.resultBox 는 award() 가 돌려준 결과 객체를 받아야 한다 */
   let rankHtml = '';
-  if(window.Rank && Rank.award){
+  /* 몇 문항만 풀고 제출해 계급 점수를 쌓는 일이 없게, 5문항(적으면 전부) 이상일 때만 준다 */
+  if(window.Rank && Rank.award && total >= Math.min(5, all)){
     try{
-      const res = Rank.award(score, {mode:Q.label});
+      const res = Rank.award(score, {mode:Q.label+' '+modeName});
       if(res && Rank.resultBox) rankHtml = Rank.resultBox(res);
     }catch(e){}
   }
@@ -730,10 +786,7 @@ function finish(){
 
   fillImgs($('resWrong'));
   /* 개념에서 들어왔으면, 돌아갈 곳도 다시 풀 것도 그 개념이어야 한다 */
-  /* Q.again 이 있으면 그대로 쓴다 — 기출 회차는 gi 가 'x0' 라 startPractice 에 넣을 수 없다 */
-  const again = Q.again ? Q.again
-              : Q.from ? 'practiceOnly('+Q.from.gi+','+Q.from.si+')'
-              : (Q.gi!=null ? 'startPractice('+Q.gi+')' : 'startExam()');
+  const again = Q.from ? 'practiceOnly('+Q.from.gi+','+Q.from.si+')' : (Q.again || 'startExam()');
   const back  = Q.from ? '<button class="btn ghost" onclick="openConcept('+Q.from.gi+')">← 개념으로</button>'
               : '<button class="btn ghost" onclick="renderHome();go(\'Home\')">← 처음으로</button>';
   $('resActs').innerHTML =
@@ -750,7 +803,7 @@ function finish(){
       $('submitAnchor'),
       ()=>({ score:score, correct:correct, total:total, durationSec:dur,
              wrong: wrongs.map(w=>tagOf(w.q)+' '+w.q.no+'번 — '+shortQ(w.q)) }),
-      { mode:'신재생에너지 마스터 — ' + Q.label,
+      { mode:'신재생에너지 마스터 — ' + Q.label + ' (' + modeName + (skip ? ', ' + total + '/' + all + '문항' : '') + ')',
         extra:['신재생에너지발전설비(태양광) 필기 문제풀이'] }
     );
   }
@@ -897,10 +950,7 @@ function practiceOnly(gi, si){
   const want = new Set(sec.q);
   const list = FLAT.filter(q => q.gi===gi && want.has(q.no));
   if(!list.length) return;
-  Q = { mode:'practice', gi:gi, from:{gi:gi, si:si},
-        label: sec.t + ' — 개념 확인',
-        list: shuffle(list), i:0, pick:[], t0:Date.now() };
-  go('Quiz'); drawQuiz();
+  runQuiz({ mode:'learn', gi:gi, from:{gi:gi, si:si}, label: sec.t + ' — 개념 확인', list: shuffle(list) });
 }
 
 /* =========================================================
