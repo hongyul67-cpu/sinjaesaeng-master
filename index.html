@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <!-- 수업용 「모두 같은 문제」 — ?fix=1 로 열면 문제·보기 순서가 고정됩니다 -->
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/print-exam.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>신재생에너지 마스터</title>
@@ -289,6 +290,7 @@ body{
       </div>
       <div id="examList" class="grid"></div>
     </div>
+    <div id="pePrint"></div>
 
     <div class="foot">
       교재 <b>적중예상문제</b>와 <b>과년도·최근 기출(복원)문제</b>를 그대로 옮긴 자료입니다. 그림·표는 원본을 그대로 씁니다.<br>
@@ -436,6 +438,28 @@ function fillImgs(root){
       });
   });
 }
+/* 교사용 시험지 PDF(links/print-exam.js) — 교사 암호로 열었을 때만 단추가 보인다.
+   그림은 화면과 같은 enc/ 암호문을 내용키(CK)로 풀어 넘긴다. */
+function encImgUrl(path){
+  const name = String(path||'').split('/').pop();
+  if(!CK || !name) return Promise.resolve('');
+  if(imgCache[name]) return Promise.resolve(imgCache[name]);
+  return fetch('enc/' + encodeURIComponent(name) + '.enc' + (BUILD ? '?b='+BUILD : ''), {cache:'force-cache'})
+    .then(r=>r.arrayBuffer()).then(unseal)
+    .then(plain=>{ const u = URL.createObjectURL(new Blob([plain], {type:'image/jpeg'})); imgCache[name] = u; return u; });
+}
+if(window.PrintExam) PrintExam.attach({
+  tool: '신재생에너지발전설비기능사(태양광) 필기', mount: '#pePrint',
+  isTeacher: () => !!(LOCK_INFO && LOCK_INFO.role === 'teacher'),
+  sets: () => {
+    const one = (g, group, id) => ({ id, title: g.chap, group,
+      items: g.qs.map(q => ({ q: esc(q.q), o: (q.ch||[]).map(esc), a: q.a - 1, img: q.img,
+        e: esc((q.ex||'').trim()).replace(/\n/g,'<br>') + imgTag(q.exImg) })) });
+    return EXAM.map((g,ei) => one(g, '📜 기출문제', 'x'+ei))
+      .concat(BANK.map((g,gi) => one(g, '📘 적중예상문제(단원)', 'b'+gi)));
+  },
+  img: it => encImgUrl(it.img)
+});
 const PUFFS = ['var(--mint)','var(--peach)','var(--pink)','var(--lav)','var(--sky)'];
 function shuffle(a){ const x=a.slice(); for(let i=x.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [x[i],x[j]]=[x[j],x[i]]; } return x; }
 const qid = q => q.gi + '-' + q.qi;         // 문항 고유 id (묶음번호-문항번호)
@@ -509,6 +533,7 @@ function renderHome(){
 
   const w = load('wrong',[]);
   $('wrongN').textContent = w.length ? '('+w.length+')' : '';
+  if(window.PrintExam) PrintExam.refresh();
   if(window.Rank && Rank.card) $('rankBox').innerHTML = Rank.card();
   else $('rankBox').classList.add('hidden');
 }
