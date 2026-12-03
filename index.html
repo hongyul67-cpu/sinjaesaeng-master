@@ -5,6 +5,7 @@
 <!-- 수업용 「모두 같은 문제」 — ?fix=1 로 열면 문제·보기 순서가 고정됩니다 -->
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/print-exam.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/cbt-exam.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>신재생에너지 마스터</title>
@@ -606,8 +607,39 @@ function startRoundExam(ei, mix){
   const on = (mix==null) ? !fixMode() : !!mix;
   let list = EFLAT.filter(q=>q.gi==='x'+ei);
   if(on){ const rnd=mixRnd('x'+ei); list = shuffledBy(list,rnd).map(q=>mixChoices(q,rnd)); }
+  if(window.CBTExam) return roundCbt(ei, on, list);
   runQuiz({ mode:'test', gi:'x'+ei, label: EXAM[ei].chap, list: list,
             again:'startRoundExam('+ei+','+(on?'true':'false')+')' });
+}
+
+/* 기출 회차 시험은 공용 cbt-exam.js 시험 화면(11개 CBT 도구가 같은 모양, 실제 시험장 형식 · 60분).
+   실제 시험처럼 안 푼 문제도 틀린 것으로 채점한다. 못 불러오면 예전 문제 화면 */
+function roundCbt(ei, on, list){
+  const t0 = Date.now(), lab = EXAM[ei].chap, gi = 'x'+ei;
+  const br = t => esc(String(t||'').trim()).replace(/\n/g,'<br>');
+  CBTExam.start({ tool:'신재생에너지발전설비기능사(태양광) 필기', title: lab + (on ? ' · 섞어서' : ''),
+    items: list.map((q,i)=>({ q: br(q.q), o: (q.ch||[]).map(esc), a: q.a-1, img: q.img, no: q.no,
+      e: br(q.ex) + imgTag(q.exImg) })),
+    minutes: 60, pass:{ score:60 }, calc:true,
+    img: it => encImgUrl(it.img), paint: node => fillImgs(node),
+    retryText:'같은 회차 다시', onRetry: ()=> startRoundExam(ei, on),
+    onExit: ()=>{ renderHome(); go('Home'); },
+    onFinish: res =>{
+      const wrongs = [];
+      list.forEach((q,i)=>{ const p = res.answers[i]==null ? null : res.answers[i]+1;
+        if(p===q.a) dropWrong(q); else { wrongs.push({q, pick:p}); noteWrong(q, p); } });
+      const b = load('best',{}); if((b[gi]||0) < res.score){ b[gi] = res.score; save('best',b); }
+      let rankHtml = '';
+      if(window.Rank && Rank.award){ try{ const r = Rank.award(res.score, {mode: lab+' 시험'}); if(r && Rank.resultBox) rankHtml = Rank.resultBox(r); }catch(e){} }
+      return { html: rankHtml + '<div style="color:#5a6878;font-size:13.5px;margin-top:6px">틀린 문제는 📕 오답노트에 저장했어요.</div><div class="cxRsa" style="margin-top:10px"></div>',
+        after: el =>{
+          if(!(window.ResultCollector && ResultCollector.attach)) return;
+          ResultCollector.attach(el.querySelector('.cxRsa'),
+            ()=>({ score:res.score, correct:res.correct, total:res.total, durationSec:res.sec,
+                   wrong: wrongs.map(w=>tagOf(w.q)+' '+w.q.no+'번 — '+shortQ(w.q)) }),
+            { mode:'신재생에너지 마스터 — ' + lab + ' (시험)', extra:['신재생에너지발전설비(태양광) 필기 문제풀이'] });
+        } };
+    } });
 }
 
 const answeredN = () => Q.list.reduce((n,_,i)=> n + (Q.pick[i]!=null ? 1 : 0), 0);
