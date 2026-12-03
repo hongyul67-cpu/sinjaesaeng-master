@@ -6,6 +6,7 @@
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/print-exam.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/cbt-exam.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/cbt-home.js"></script>   <!-- 첫 화면 공용 틀 (cbt-exam.js 다음) -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>신재생에너지 마스터</title>
@@ -388,7 +389,17 @@ const save = (k,v)=>{ try{ localStorage.setItem(KEY+k, JSON.stringify(v)); }catc
 
 /* ── 화면 전환 ── */
 const SCENES = ['Home','Concept','Quiz','Result','Wrong'];
+/* 새 첫 화면(공용 틀 links/cbt-home.js) — 못 불러오면 예전 화면 그대로.
+   틀이 떠 있는 동안 예전 .wrap 은 숨기고, 개념·오답노트 같은 다른 화면으로 가면 틀을 닫고 다시 보인다. */
+const NEWUI = () => !!window.CBTHome;
+const WRAP = document.querySelector('.wrap');
+let SCENE = 'Home';
 function go(name){
+  SCENE = name;
+  if(NEWUI()){
+    if(name==='Home'){ homeNew(); window.scrollTo(0,0); return; }
+    CBTHome.hide(); WRAP.style.display = '';
+  }
   SCENES.forEach(s => $('sc'+s).classList.toggle('hidden', s!==name));
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -491,6 +502,7 @@ function exHtml(q){
    홈
    ========================================================= */
 function renderHome(){
+  if(NEWUI()){ if(SCENE==='Home') homeNew(); return; }   // 새 첫 화면 — 다른 화면에 있으면 돌아올 때 그린다
   $('totN').textContent = FLAT.length;
   const seen = load('seen',{});             // 배우기에서 본 문항
   const best = load('best',{});             // 단원별 최고 점수
@@ -540,6 +552,145 @@ function renderHome(){
 }
 
 /* =========================================================
+   새 첫 화면 — 공용 틀 links/cbt-home.js (CBT 도구 11곳이 같은 배치, 2026-12-03)
+   위 띠 → 숫자 타일 → 잠금 → 큰 카드(개념 → 학습 → 종합시험 → 기출 → 오답노트 → 오답 다시 풀기)
+   → 내 계급 → 적중예상문제 단원 목록 → 기출 회차 목록 → 선생님용(수업 슬라이드·시험지 PDF·학생 코드).
+   예전 잠금 화면(#lock, 화면 전체를 덮던 것)은 쓰지 않고, 틀의 잠금 칸에서 연다.
+   ========================================================= */
+let READY = document.readyState !== 'loading';      // 그림·슬라이드 스크립트(figs.js·lesson.js)는 본문 뒤에 들어온다
+let HDR = null;                                     // bank.enc 머리(평문) — {n, nx, rounds} 잠겨 있어도 문항 수를 보여 준다
+const PE = $('pePrint');                            // 시험지 PDF 자리 — 틀의 선생님용 칸으로 옮겨 담는다
+/* id 겹침 함정 — 새 잠금 칸도 lockPw·lockGo·lockMsg·lockN 을 쓴다(시험 스크립트·unlockBank 가 이 id 로 찾음).
+   예전(숨은) 칸의 id 는 처음 한 번 -old 로 바꿔 둔다 */
+let homeOnceDone = false;
+function homeOnce(){
+  if(homeOnceDone) return; homeOnceDone = true;
+  ['lockPw','lockGo','lockMsg','lockN'].forEach(id=>{ const e=$(id); if(e) e.id = id+'-old'; });
+  $('lock').classList.add('hidden');
+  WRAP.style.display = 'none';
+}
+if(NEWUI()){
+  homeOnce();
+  if(!READY) document.addEventListener('DOMContentLoaded', ()=>{ READY = true; if(SCENE==='Home') homeNew(); });
+}
+function lockFocus(){
+  const s = document.querySelector('.ch-root [data-sec=lock]');
+  if(s) s.scrollIntoView({behavior:'smooth', block:'center'});
+  const i = $('lockPw'); if(i) setTimeout(()=>i.focus(), 350);
+}
+function homeNew(){
+  if(!READY) return;
+  homeOnce(); WRAP.style.display = 'none';
+  const opened = BANK.length > 0;
+  const seen = load('seen',{}), best = load('best',{}), wrong = load('wrong',[]);
+  const isT = !!(LOCK_INFO && LOCK_INFO.role==='teacher' && LOCK_INFO.ms);
+  const nLesson = (window.LESSON||[]).length;
+  const nSec = CONCEPT.reduce((s,c)=>s+c.secs.length, 0);
+  const nSeen = FLAT.filter(q=>seen[qid(q)]).length;
+  const nextGi = BANK.findIndex((g,gi)=> g.qs.some((q,qi)=>!seen[gi+'-'+qi]));
+  const cpAt = load('cpAt', null);
+  const cpGi = (cpAt!=null && cpOf(cpAt)) ? cpAt : (CONCEPT[0] ? CONCEPT[0].gi : 0);
+  let rk = null; try{ if(window.Rank) rk = Rank.get(); }catch(e){}
+  const L = fn => opened ? fn : lockFocus;           // 잠겨 있으면 카드를 누르면 잠금 칸으로
+  const LOCKED = '🔒 위 잠금 칸에 코드를 넣으면 열려요';
+  const pctOf = (key, qs) => Math.round(qs.filter((q,qi)=>seen[key+'-'+qi]).length / qs.length * 100);
+  const nQ = FLAT.length || (HDR && HDR.n) || 0, nX = EFLAT.length || (HDR && HDR.nx) || 0;
+  const nR = EXAM.length || (HDR && HDR.rounds) || 0;
+
+  const modes = [
+    {id:'concept', kind:'learn', icon:'📚', title:'개념 먼저 보기',
+     desc: opened ? CONCEPT.length+'단원 '+nSec+'섹션 · 핵심어 🙈 빈칸 가리기 · 그림'+(cpAt!=null?' · 보던 단원부터':'') : LOCKED,
+     onClick: L(()=>openConcept(cpGi))},
+    {id:'learn', kind:'practice', icon:'📖', title: nSeen ? '이어서 학습' : '단원별 학습',
+     desc: opened ? '교재 차례대로 · 고르면 바로 정답·해설 · '+(nextGi<0 ? '모두 봄 ✓' : '「'+esc(lblOf(BANK[nextGi]))+'」부터') : LOCKED,
+     badge: opened && FLAT.length ? Math.round(nSeen/FLAT.length*100)+'%' : '',
+     onClick: L(()=>startLearn(nextGi<0 ? 0 : nextGi))},
+    {id:'exam', kind:'exam', icon:'🏁', title:'종합시험 20문항', primary:true,
+     desc: opened ? '전 단원에서 20문항 · 다 풀고 한 번에 채점 · 시간 제한 없음' : LOCKED,
+     badge: best.all!=null ? '최고 '+best.all+'점' : '', onClick: L(startExam)},
+    {id:'past', kind:'exam', icon:'📜', title:'기출문제 '+(nR||'')+'회차',
+     desc: opened ? '회차 그대로 60문항 · 60분 실제 시험 화면 — 아래 회차 목록에서 골라요' : LOCKED,
+     onClick: opened ? ()=>{ const s=document.querySelector('.ch-root [data-sec=rounds]'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); } : lockFocus},
+    {id:'wrong', kind:'review', icon:'📕', title:'오답노트', badge: wrong.length ? wrong.length+'개' : '',
+     desc: wrong.length ? '틀린 문제 · 내가 고른 답 · 정답 · 해설을 모아 봐요' : '아직 쌓인 오답이 없어요',
+     disabled: opened && !wrong.length, onClick: L(openWrong)},
+    {id:'review', kind:'review', icon:'🔁', title:'오답 다시 풀기',
+     desc: wrong.length ? '오답노트 최근 '+Math.min(20,wrong.length)+'문항 · 바로 채점 · 맞히면 노트에서 빠져요' : '아직 쌓인 오답이 없어요',
+     disabled: opened && !wrong.length, onClick: L(startReview)}
+  ];
+
+  const secs = [];
+  if(window.Rank && Rank.card) secs.push({id:'rank', type:'html', title:'🏆 내 계급', html: Rank.card()});
+  if(opened){
+    secs.push({id:'chap', type:'list', title:'📘 적중예상문제 — 단원별', desc: BANK.length+'단원 '+FLAT.length+'문항 · 📚 개념 → 📖 학습 → 🏁 시험',
+      items: BANK.map((g,gi)=>{
+        const pct = pctOf(gi, g.qs), b = best[gi];
+        return { id:'chap:'+gi, group: esc(g.part), kind:'learn', title: esc(lblOf(g)),
+          meta: g.qs.length+'문항 · 학습 '+pct+'%'+(b!=null ? ' · 최고 '+b+'점' : ''),
+          actions: (cpOf(gi) ? [{id:'cp:'+gi, text:'📚 개념', onClick:()=>openConcept(gi)}] : []).concat([
+            {id:'learn:'+gi, text:'📖 학습', onClick:()=>startLearn(gi)},
+            {id:'test:'+gi, text:'🏁 시험', primary:true, onClick:()=>startChapExam(gi)} ]) };
+      })});
+    if(EXAM.length) secs.push({id:'rounds', type:'list', title:'📜 기출문제 — 회차별', desc:EXAM.length+'회차 '+EFLAT.length+'문항',
+      after(body){
+        const n = document.createElement('div'); n.className = 'ch-onote'; n.style.margin = '0 2px 8px';
+        n.innerHTML = '📖 학습은 교재 차례 그대로 바로 채점, 🏁 회차 시험은 60분 실제 시험 화면으로 <b>문제·보기 차례를 섞어</b> 냅니다(수업용 링크로 들어오면 교재 차례 그대로). '
+          + '법령 개정으로 교재가 뺀 번호가 있어 회차마다 60문항이 아닐 수 있어요.';
+        body.insertBefore(n, body.firstChild);
+      },
+      items: EXAM.map((g,ei)=>{
+        const key = 'x'+ei, pct = pctOf(key, g.qs), b = best[key];
+        return { id:'round:'+ei, group: g.year+'년', kind:'exam', title: esc(g.chap.replace(/^\d{4}년\s*/,'')),
+          meta: g.qs.length+'문항 · 학습 '+pct+'%'+(b!=null ? ' · 최고 '+b+'점' : ''),
+          actions: [ {id:'xlearn:'+ei, text:'📖 학습', onClick:()=>startLearn(key)},
+                     {id:'xexam:'+ei, text:'🏁 회차 시험', primary:true, onClick:()=>startRoundExam(ei)} ] };
+      })});
+  }else{
+    secs.push({id:'chap', type:'html', title:'📘 적중예상문제 · 📜 기출문제',
+      html:'<div class="ch-muted">🔒 교재 적중예상문제 '+(HDR&&HDR.n ? HDR.n+'문항(10단원)' : '')+'과 기출 '+(HDR&&HDR.rounds ? HDR.rounds+'회차 '+HDR.nx+'문항' : '')
+        +', 개념 정리는 <b>코드를 넣어야</b> 열립니다. 위 잠금 칸에 이번 주 학생 코드나 교사용 암호를 넣으세요.</div>'});
+  }
+
+  CBTHome.render({
+    tool:'신재생에너지 마스터', icon:'🌞', sub:'신재생에너지발전설비기능사(태양광) 필기 · 개념 → 학습 → 시험',
+    stats: [{value: nQ ? nQ+'문항' : '-', label:'적중예상문제 · 10단원'},
+            {value: nX ? nX+'문항' : '-', label:'기출 '+(nR||'')+'회차'},
+            {value:'60문항 · 60분', label:'실제 필기 · 60점 합격'}]
+      .concat(opened ? [{value: nSeen+' / '+FLAT.length, label:'학습한 문항'}] : [])
+      .concat(rk && rk.tier ? [{value: rk.tier.full || rk.tier.name, label:'내 계급', sub:(rk.rp||0)+' RP'}] : []),
+    notice:'처음이면 <b>📚 개념</b>부터 — 핵심어를 가리고 하나씩 열어 보며 외워요. '
+      + '<b>📖 학습</b>은 보기를 고르면 바로 정답·해설(한 번 고르면 못 바꿈), <b>🏁 시험</b>은 다 풀고 한 번에 채점해요.',
+    lock: opened
+      ? {open:true, title:(FLAT.length+EFLAT.length)+'문항 · 개념 '+nSec+'섹션 · 교재 그림 열림'}
+      : {title:'교재 문항 <span id="lockN">'+(HDR ? ((HDR.n||0)+(HDR.nx||0))+'문항' : '')+'</span> · 개념 · 그림',
+         desc:'교재에서 옮긴 문항·개념·그림은 잠겨 있어요. 학생은 <b>선생님이 알려 준 8자리 숫자</b>를 넣으세요. 한 번 열면 이 기기에서는 다시 묻지 않아요.',
+         html:'<div class="ch-row"><input class="ch-input" id="lockPw" type="password" inputmode="text" autocomplete="off" placeholder="코드를 넣어 주세요" aria-label="입장 코드" style="flex:1;min-width:150px">'
+           + '<button type="button" class="ch-btn pri" data-ch="lockGo" id="lockGo">열기</button></div>'
+           + '<div class="ch-muted" id="lockMsg" style="margin-top:8px"></div>',
+         after(el){
+           const inp = el.querySelector('#lockPw'), goB = ()=>unlockBank(inp.value.replace(/\s+/g,''));
+           el.querySelector('#lockGo').onclick = goB;
+           inp.addEventListener('keydown', e=>{ if(e.key==='Enter') goB(); });
+         }},
+    modes, sections: secs,
+    teacher:{
+      html:'<div class="ch-row"><button type="button" class="ch-btn" data-ch="board" id="chBoard">📽️ 수업 슬라이드 열기'+(nLesson ? ' · '+nLesson+'장' : '')+'</button></div>'
+        + '<div class="ch-muted" style="margin:6px 0 4px">큰 화면 전용 — 요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서.</div>'
+        + (isT ? '<div class="ch-note" id="chWeek" style="margin:10px 0 4px">🔑 이번 주 학생 코드 계산 중…</div>' : ''),
+      nodes: [PE],
+      after(el){
+        el.querySelector('#chBoard').onclick = ()=>openBoard();
+        if(isT) weekCode(LOCK_INFO.ms, mondayOf(new Date())).then(c=>{ const w = el.querySelector('#chWeek');
+          if(w) w.innerHTML = '🔑 이번 주 학생 코드 — <b>'+prettyCode(c)+'</b> (이번 월요일~다음 월요일 7일)'; }).catch(()=>{});
+      }},
+    foot:'교재 <b>적중예상문제</b>와 <b>과년도·최근 기출(복원)문제</b>를 그대로 옮긴 자료입니다. 그림·표는 원본을 그대로 씁니다.<br>'
+      + '⚠️ 교재 168쪽(관련 기기 및 부품 7~9번)은 원본 스캔에 빠져 있어 들어가지 못했습니다.<br>'
+      + '⚠️ 기출은 회차마다 60문항이 아닙니다 — 법령 개정으로 교재가 뺀 번호가 있어 번호를 원본 그대로 두었습니다.'
+  });
+  if(window.PrintExam) PrintExam.refresh();     // 교사로 열렸으면 「시험지 PDF」 단추
+}
+
+/* =========================================================
    문제 풀기 — 두 가지 모드, 한 화면
      📖 학습 : 보기를 누르면 바로 정답·해설. 단원·회차 전 문항을 교재 순서대로.
      🏁 시험 : 끝나고 채점. 답은 언제든 바꿀 수 있다.
@@ -560,16 +711,23 @@ function startLearn(gi){
   const g = grp(gi);
   const pool = (isX(gi) ? EFLAT : FLAT).filter(q=>q.gi===gi);
   const at = load('learnAt',{})[gi] || 0;
+  if(window.CBTExam) return cxRun({ practice:true, learn:true, keepAt:true, gi:gi, list:pool, i0: Math.min(at, pool.length-1),
+    title: lblOf(g)+' — 학습', modeName:'학습', retryText:'처음부터 다시',
+    again:()=>{ const a = load('learnAt',{}); a[gi] = 0; save('learnAt',a); startLearn(gi); } });
   runQuiz({ mode:'learn', gi:gi, label:lblOf(g), list:pool, i: Math.min(at, pool.length-1),
             keepAt:true, again:'startLearn('+JSON.stringify(gi)+')' });
 }
 /* 단원 시험 — 그 단원에서 20문항(적으면 전부) */
 function startChapExam(gi){
   const pool = FLAT.filter(q=>q.gi===gi);
+  if(window.CBTExam) return cxRun({ gi:gi, list: shuffle(pool).slice(0, Math.min(20,pool.length)),
+    title: lblOf(BANK[gi])+' — 시험', modeName:'시험', again:()=>startChapExam(gi), retryText:'새 문제로 다시' });
   runQuiz({ mode:'test', gi:gi, label:lblOf(BANK[gi])+' — 시험',
             list: shuffle(pool).slice(0, Math.min(20,pool.length)), again:'startChapExam('+gi+')' });
 }
 function startExam(){
+  if(window.CBTExam) return cxRun({ gi:'all', subj:true, list: shuffle(FLAT).slice(0, Math.min(20,FLAT.length)),
+    title:'종합시험 20문항', modeName:'시험', again:startExam, retryText:'새 문제로 다시' });
   runQuiz({ mode:'test', gi:null, label:'종합시험',
             list: shuffle(FLAT).slice(0, Math.min(20,FLAT.length)), again:'startExam()' });
 }
@@ -640,6 +798,73 @@ function roundCbt(ei, on, list){
             { mode:'신재생에너지 마스터 — ' + lab + ' (시험)', extra:['신재생에너지발전설비(태양광) 필기 문제풀이'] });
         } };
     } });
+}
+
+/* ── 학습·단원 시험·종합시험·개념 확인·오답 다시 풀기 — 공용 cbt-exam.js 화면 하나로 (2026-12-03) ──
+   o = { list, title, modeName('학습'|'시험'|…), practice(바로 채점), learn(진도 남김), keepAt(보던 자리 기억),
+         gi(최고 점수 칸 — 없으면 안 남김), subj(문항마다 단원 이름), i0, again, retryText, back, rank(false 면 계급 안 줌) }
+   연습(practice)은 고르는 순간 한 번만 채점 — 맞히면 오답노트에서 빼고, 틀리면 넣는다(예전 학습 모드와 같음).
+   시험은 시간 제한 없이 다 풀고 한 번에 채점(안 푼 문제는 틀린 것) · 60점 합격 판정. */
+function cxRun(o){
+  const list = o.list, graded = [];
+  if(!list.length) return;
+  const br = t => esc(String(t||'').trim()).replace(/\n/g,'<br>');
+  CBTExam.start({ tool:'신재생에너지발전설비기능사(태양광) 필기', title: o.title,
+    items: list.map(q=>({ q: br(q.q), o:(q.ch||[]).map(esc), a: q.a-1, img: q.img, no: q.no,
+      subject: o.subj ? tagOf(q) : undefined,
+      e: (br(q.ex) + imgTag(q.exImg)) || '<span style="color:#5a6878">교재에 해설이 없는 문항이에요.</span>' })),
+    practice: !!o.practice, minutes: o.practice ? undefined : 0, pass: o.practice ? false : {score:60},
+    calc: true, i: o.i0 || 0,
+    img: it => encImgUrl(it.img), paint: node => fillImgs(node),
+    retryText: o.retryText || '다시 풀기', onRetry: o.again,
+    onExit: o.back || (()=>go('Home')),
+    onChange: st =>{
+      const q = list[st.i];
+      if(o.learn && q){                                   // 배우기 진도·이어 보기 자리
+        const seen = load('seen',{}); seen[qid(q)] = 1; save('seen',seen);
+        if(o.keepAt){ const at = load('learnAt',{}); at[o.gi] = st.i; save('learnAt',at); }
+      }
+      if(!o.practice) return;
+      st.answers.forEach((a,i)=>{ if(a==null || graded[i]) return; graded[i] = true;
+        const p = a+1; if(p===list[i].a) dropWrong(list[i]); else noteWrong(list[i], p); });
+    },
+    onFinish: res =>{
+      const wrongs = [], nAns = res.answers.filter(a=>a!=null).length, all = nAns===list.length;
+      list.forEach((q,i)=>{ const p = res.answers[i]==null ? null : res.answers[i]+1;
+        if(p===q.a){ if(!o.practice) dropWrong(q); }
+        else { wrongs.push({q, pick:p}); if(!o.practice) noteWrong(q, p); } });
+      /* 연습은 푼 문제만 오답노트에 — 안 푼 것까지 넣으면 노트가 쓸데없이 불어난다 */
+      if(o.practice && o.keepAt && all){ const a = load('learnAt',{}); a[o.gi] = 0; save('learnAt',a); }   // 다 봤으면 다음엔 처음부터
+      /* 최고 점수·계급은 다 풀었을 때만 — 연습을 몇 문제만 풀고 끝내면 점수가 낮게 나와 계급이 깎이지 않게 */
+      if(o.gi!=null && (all || !o.practice)){ const b = load('best',{}); if(b[o.gi]==null || b[o.gi] < res.score){ b[o.gi] = res.score; save('best',b); } }
+      let rankHtml = '';
+      if(o.rank!==false && (all || !o.practice) && window.Rank && Rank.award){
+        try{ const r = Rank.award(res.score, {mode: o.title}); if(r && Rank.resultBox) rankHtml = Rank.resultBox(r); }catch(e){}
+      }else if(o.practice && !all && o.rank!==false){
+        rankHtml = '<div style="color:#5a6878;font-size:13.5px">푼 문제 '+nAns+' / '+list.length+' — 계급 점수는 <b>다 풀었을 때</b> 올라요.</div>';
+      }
+      return { html: rankHtml + '<div style="color:#5a6878;font-size:13.5px;margin-top:6px">'
+          + (o.practice ? '고를 때마다 틀린 문제는 📕 오답노트에 넣고, 맞힌 문제는 뺐어요.' : '틀린 문제는 📕 오답노트에 저장했어요.')
+          + '</div><div class="cxRsa" style="margin-top:10px"></div>',
+        after: el =>{
+          if(!(window.ResultCollector && ResultCollector.attach)) return;
+          ResultCollector.attach(el.querySelector('.cxRsa'),
+            ()=>({ score:res.score, correct:res.correct, total:res.total, durationSec:res.sec,
+                   wrong: wrongs.map(w=>tagOf(w.q)+' '+w.q.no+'번 — '+shortQ(w.q)) }),
+            { mode:'신재생에너지 마스터 — ' + o.title + ' (' + (o.modeName||'시험') + (all ? '' : ', '+nAns+'/'+list.length+'문항') + ')',
+              extra:['신재생에너지발전설비(태양광) 필기 문제풀이'] });
+        } };
+    } });
+}
+/* 오답 다시 풀기 — 오답노트 최근 20문항을 바로 채점으로. 맞히면 노트에서 빠진다(계급 점수는 안 줌) */
+function startReview(){
+  const rows = load('wrong',[]).slice(-20).reverse();
+  const list = rows.map(r=>{ const g = grp(r.gi); if(!g || !g.qs[r.qi]) return null;
+    return Object.assign({}, g.qs[r.qi], {gi:r.gi, qi:r.qi, chap:g.chap, part:g.part}); }).filter(Boolean);
+  if(!list.length){ alert('아직 쌓인 오답이 없어요.'); return; }
+  if(!window.CBTExam) return runQuiz({ mode:'learn', gi:null, label:'오답 다시 풀기', list:list, again:'startReview()' });
+  cxRun({ practice:true, subj:true, rank:false, list:list, title:'오답 다시 풀기 '+list.length+'문항', modeName:'오답 다시 풀기',
+          again:startReview, retryText:'남은 오답 다시' });
 }
 
 const answeredN = () => Q.list.reduce((n,_,i)=> n + (Q.pick[i]!=null ? 1 : 0), 0);
@@ -982,6 +1207,7 @@ function openConcept(gi){
 
 function renderConcept(){
   const c = cpOf(CP.gi), g = BANK[CP.gi];
+  save('cpAt', CP.gi);                       // 첫 화면 「개념 먼저 보기」가 보던 단원부터 연다
   $('cpTag').textContent = g.chap.replace(/^CHAPTER \d+\s*/,'');
   $('cpMask').textContent = CP.mask ? '👀 답 보이기' : '🙈 빈칸으로 가리기';
 
@@ -1023,6 +1249,9 @@ function practiceOnly(gi, si){
   const want = new Set(sec.q);
   const list = FLAT.filter(q => q.gi===gi && want.has(q.no));
   if(!list.length) return;
+  /* 개념에서 들어왔으니 닫으면 그 개념으로 돌아가고, 다시 풀 것도 그 개념이다. 최고 점수 칸은 안 건드린다 */
+  if(window.CBTExam) return cxRun({ practice:true, learn:true, list: shuffle(list), title: sec.t + ' — 개념 확인', modeName:'학습',
+    again:()=>practiceOnly(gi, si), retryText:'한 번 더', back:()=>openConcept(gi) });
   runQuiz({ mode:'learn', gi:gi, from:{gi:gi, si:si}, label: sec.t + ' — 개념 확인', list: shuffle(list) });
 }
 
@@ -1067,9 +1296,12 @@ async function weekCode(msB64, mon){
 }
 
 async function unlockBank(pw, quiet){
-  const msg = $('lockMsg');
-  const say = (t,c)=>{ if(!quiet || c==='bad'){ msg.innerHTML=t;
-    msg.style.color = c==='bad' ? 'var(--bad)' : (c==='ok' ? 'var(--good)' : 'var(--dim)'); } };
+  /* 새 첫 화면이 떠 있으면 그 잠금 칸에(밝은 바탕 색), 아니면 예전 칸에 알린다.
+     틀을 그리기 전(또는 이미 열린 뒤)이면 칸이 없을 수 있다 — 없어도 열기는 계속한다 */
+  const nu = homeOnceDone;
+  const msg = () => $('lockMsg') || {style:{}};
+  const say = (t,c)=>{ if(!quiet || c==='bad'){ const m = msg(); m.innerHTML=t;
+    m.style.color = c==='bad' ? (nu?'#c92a2a':'var(--bad)') : (c==='ok' ? (nu?'#2b8a3e':'var(--good)') : (nu?'#5a6878':'var(--dim)')); } };
   try{
     say('여는 중…');
     const blob = await (await fetch('bank.enc',{cache:'no-store'})).json();
@@ -1117,7 +1349,8 @@ async function unlockBank(pw, quiet){
       extra = '<br><b style="color:var(--gold)">이번 주 학생 코드 — ' + prettyCode(c) + '</b>';
     }
     say('✅ ' + (FLAT.length + EFLAT.length) + '문항이 열렸어요!' + extra, 'ok');
-    $('lockPw').value = '';
+    if($('lockPw')) $('lockPw').value = '';
+    if(nu){ renderHome(); return true; }        // 새 첫 화면 — 잠금 칸이 초록 한 줄로, 학생 코드는 선생님용 칸에
     renderHome();
     setTimeout(()=>{ $('lock').classList.add('hidden'); }, extra ? 2600 : 500);
     return true;
@@ -1130,13 +1363,18 @@ async function unlockBank(pw, quiet){
     return false;
   }
 }
-$('lockGo').onclick = ()=> unlockBank($('lockPw').value.replace(/\s+/g,''));
-$('lockPw').addEventListener('keydown', e=>{ if(e.key==='Enter') $('lockGo').click(); });
+/* 예전 잠금 화면(#lock) — 새 첫 화면을 쓰면 id 가 -old 로 바뀌어 있어 이 줄들은 건너뛴다(새 칸은 homeNew 가 연결) */
+if($('lockGo')) $('lockGo').onclick = ()=> unlockBank($('lockPw').value.replace(/\s+/g,''));
+if($('lockPw')) $('lockPw').addEventListener('keydown', e=>{ if(e.key==='Enter') $('lockGo').click(); });
 
 /* 문항 수 표시 + 이전에 열었으면 조용히 자동 해제 */
 fetch('bank.enc',{cache:'no-store'}).then(r=>r.json())
-  .then(b=>{ $('lockN').textContent = ((b.n||0) + (b.nx||0)) + '문항'; })
-  .catch(()=>{ $('lockN').textContent = '(준비 중)'; });
+  .then(b=>{ HDR = {n:b.n||0, nx:b.nx||0, rounds:b.rounds||0};
+    const e = $('lockN'); if(e) e.textContent = ((b.n||0) + (b.nx||0)) + '문항';
+    /* 잠긴 첫 화면의 문항 수 타일을 채운다 — 코드를 치는 중이면 칸이 지워지지 않게 다시 그리지 않는다 */
+    const p = $('lockPw');
+    if(NEWUI() && !BANK.length && !(p && (p.value || document.activeElement===p))) renderHome(); })
+  .catch(()=>{ const e = $('lockN'); if(e) e.textContent = '(준비 중)'; });
 
 (function(){
   try{
