@@ -1275,6 +1275,7 @@ const isoOf = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-
 const mondayOf = d => { const x=new Date(d); x.setDate(x.getDate()-((x.getDay()+6)%7)); x.setHours(0,0,0,0); return x; };
 const prettyCode = c => c.slice(0,4)+' '+c.slice(4);
 let LOCK_INFO = null;
+window.__weekCodeNow = ()=> (LOCK_INFO && LOCK_INFO.role==='teacher' && LOCK_INFO.ms) ? weekCode(LOCK_INFO.ms, mondayOf(new Date())) : Promise.resolve(null);   // 결과 화면(공용 cbt-exam.js)에 「이번 주 학생 코드」 한 줄 — 교사로 열었을 때만 8자리, 아니면 null
 
 /* 감싼 키들을 훑어 맞는 것을 찾는다. salt 를 공유하므로 PBKDF2 는 딱 1회 돈다. */
 async function findKey(kek, keys){
