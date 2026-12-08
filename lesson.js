@@ -25,7 +25,7 @@
   /* ── 그림 도우미 — 전부 직접 그린다 ───────────────────── */
   function draw(inner, vb, maxh) {
     return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" ' +
-      'style="width:100%;max-height:' + (maxh || 38) + 'vh;color:#dbe6f5"><g fill="none" ' +
+      'style="width:100%;max-height:' + (maxh || 38) + 'vh;color:#1c2430"><g fill="none" ' +
       'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
       inner + '</g></svg>';
   }
@@ -46,17 +46,17 @@
       p1y.toFixed(1) + 'L' + x2 + ' ' + y2 + 'L' + p2x.toFixed(1) + ' ' + p2y.toFixed(1) + '"/>';
   }
   function tbl(head, rows) {
-    var h = '<table style="width:100%;border-collapse:collapse;color:#dbe6f5;' +
-      'font-size:clamp(12px,1.35vw,21px);line-height:1.45"><tr>';
+    var h = '<table style="width:100%;border-collapse:collapse;color:#1c2430;' +
+      'font-size:clamp(12px,1.15vw,19px);line-height:1.35"><tr>';   /* 다 열린 장에서 표가 그림 상자를 넘어 위아래가 잘려 조금 줄임 (12-08 검수) */
     for (var i = 0; i < head.length; i++) {
-      h += '<th style="border:1px solid #3a4a63;padding:5px 9px;background:#17263a;' +
-        'font-weight:700;color:#ffd479">' + head[i] + '</th>';
+      h += '<th style="border:1px solid #cbd5e1;padding:3px 8px;background:#eef2f7;' +
+        'font-weight:700;color:#8a5a00">' + head[i] + '</th>';
     }
     h += '</tr>';
     for (var r = 0; r < rows.length; r++) {
       h += '<tr>';
       for (var c = 0; c < rows[r].length; c++) {
-        h += '<td style="border:1px solid #3a4a63;padding:5px 9px;' +
+        h += '<td style="border:1px solid #cbd5e1;padding:3px 8px;' +
           (c === 0 ? 'font-weight:700;white-space:nowrap;' : '') + '">' + rows[r][c] + '</td>';
       }
       h += '</tr>';
