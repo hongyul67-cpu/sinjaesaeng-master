@@ -634,6 +634,22 @@ function homeNew(){
   ];
 
   const secs = [];
+  const lessons = [
+    ['solar-flow.html','1~3차시 · 태양광 발전의 에너지 흐름'],
+    ['site-compare.html','4~6차시 · 설치 후보의 조건과 발전 기록'],
+    ['output-review.html','7~8차시 · 발전 일지 점검과 판단 정정']
+  ];
+  const source = new URLSearchParams(location.search);
+  secs.push({id:'solar-lessons',type:'html',title:'차시별 학습지와 파일 과제',
+    html:lessons.map(([file,title]) => {
+      const url = new URL(file,location.href);
+      const rc = source.get('rc');
+      if(rc && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(rc)){
+        url.searchParams.set('rc',rc);
+        if(source.has('sec'))url.searchParams.set('sec',source.get('sec'));
+      }
+      return '<p><a href="'+esc(url.href)+'">'+title+'</a></p>';
+    }).join('')});
   if(window.Rank && Rank.card) secs.push({id:'rank', type:'html', title:'🏆 내 계급', html: Rank.card()});
   if(opened){
     secs.push({id:'chap', type:'list', title:'📘 적중예상문제 — 단원별', desc: BANK.length+'단원 '+FLAT.length+'문항 · 📚 개념 → 📖 학습 → 🏁 시험',
