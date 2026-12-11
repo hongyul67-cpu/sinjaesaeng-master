@@ -13,7 +13,9 @@ panels.forEach(panel=>{
   quiz.querySelector('[role=status]').textContent=(i===Number(quiz.dataset.key)?'정확합니다. ':'다시 살펴보세요. ')+quiz.dataset.feedback;
  });
 });
-function switchWeek(){
+function switchWeek(event){
+ // 공용 이동 띠가 제목을 탐색할 때는 연습·과제의 바로가기 위치를 보존합니다.
+ if(!event.isTrusted){drawSlide();return}
  const current=new URL(location.href);
  current.searchParams.set('w',first+slide);current.hash='slides';
  history.replaceState(null,'',current);
@@ -21,7 +23,7 @@ function switchWeek(){
 }
 
 function drawSlide(){panels.forEach((p,i)=>p.hidden=i!==slide);const [title,text,ask]=deck[slide];el('heading').textContent=title;el('bodyText').textContent=text;el('ask').textContent=ask;el('prev').disabled=slide===0;el('next').disabled=slide===deck.length-1;el('position').textContent=(slide+1)+' / '+deck.length}
-el('next').onclick=()=>{slide++;switchWeek()};el('prev').onclick=()=>{slide--;switchWeek()};drawSlide();
+el('next').onclick=e=>{slide++;switchWeek(e)};el('prev').onclick=e=>{slide--;switchWeek(e)};drawSlide();
 el('print').onclick=()=>window.print();
 const val=n=>form.elements[n].value.trim();
 let prior='',id='';
