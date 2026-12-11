@@ -8,3 +8,15 @@
 #worksheet .paper-table{font-size:10pt}
 #worksheet td,#worksheet th{word-break:keep-all;overflow-wrap:anywhere}
 @media print{#worksheet .flow{font-size:10.5pt}#worksheet .graph{max-height:36mm}#worksheet .line{margin:1.5mm 0;line-height:1.4}#worksheet h2{font-size:15pt}#worksheet th,#worksheet td{height:8.3mm;padding:1px 4px}#worksheet .paper-table{margin:1mm 0;line-height:1.25}#worksheet .paper-table caption{margin-bottom:0.6mm}#worksheet .flow{padding:1mm 2mm}}
+/* weekly */
+.weekly-guide{margin-top:18px;padding-top:16px;border-top:1px solid #afcbcd}
+.weekly-guide a,.answer-note a{font-weight:bold}
+.weekly-guide h3{font-size:1.07rem;margin-top:18px}
+.weekly-table{overflow-x:auto;max-width:100%}
+.weekly-table th,.weekly-table td{word-break:keep-all;overflow-wrap:anywhere}
+.weekly-table .hd-cap{font-weight:700}
+.practice-card{border-radius:10px;background:#eef6f6;padding:15px;margin:12px 0}
+.practice-card button{margin:3px 2px 3px 0;background:white;min-height:44px}
+.practice-card [role=status]{color:#104f47;font-weight:700}
+.answer-note{font-size:0.95rem}
+@media(max-width:520px){.weekly-table th,.weekly-table td{padding:5px 2px}.paper-table td,.paper-table th{padding:3px 2px}.paper-table{font-size:0.84rem}.graph{max-width:100%}.weekly-guide nav a{min-height:44px}.weekly-table table{font-size:14px}.weekly-table svg{min-width:495px}}

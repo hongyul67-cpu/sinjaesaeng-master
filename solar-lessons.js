@@ -1,9 +1,27 @@
 'use strict';
 const {deck,records,fields,toolKey,taskName}=window.solarLesson;
 const el=id=>document.getElementById(id),form=el('form');
-let slide=0;
-function drawSlide(){const [title,text,ask]=deck[slide];el('heading').textContent=title;el('bodyText').textContent=text;el('ask').textContent=ask;el('prev').disabled=slide===0;el('next').disabled=slide===deck.length-1;el('position').textContent=(slide+1)+' / '+deck.length}
-el('next').onclick=()=>{slide++;drawSlide()};el('prev').onclick=()=>{slide--;drawSlide()};drawSlide();
+const first=window.solarLesson.first;
+const panels=Array.from(document.querySelectorAll('.weekly-guide'));
+const weekNo=Number(location.hash.match(/^#quick-(\d+)$/)?.[1]||new URLSearchParams(location.search).get('w'));
+let slide=weekNo>=first&&weekNo<first+deck.length&&Number.isInteger(weekNo)?weekNo-first:0;
+panels.forEach(panel=>{
+ const quiz=panel.querySelector('.practice-card');
+ const buttons=quiz.querySelectorAll('button');
+ buttons.forEach((b,i)=>b.onclick=()=>{
+  buttons.forEach(btn=>btn.disabled=true);
+  quiz.querySelector('[role=status]').textContent=(i===Number(quiz.dataset.key)?'정확합니다. ':'다시 살펴보세요. ')+quiz.dataset.feedback;
+ });
+});
+function switchWeek(){
+ const current=new URL(location.href);
+ current.searchParams.set('w',first+slide);current.hash='slides';
+ history.replaceState(null,'',current);
+ drawSlide();el('slides').scrollIntoView();
+}
+
+function drawSlide(){panels.forEach((p,i)=>p.hidden=i!==slide);const [title,text,ask]=deck[slide];el('heading').textContent=title;el('bodyText').textContent=text;el('ask').textContent=ask;el('prev').disabled=slide===0;el('next').disabled=slide===deck.length-1;el('position').textContent=(slide+1)+' / '+deck.length}
+el('next').onclick=()=>{slide++;switchWeek()};el('prev').onclick=()=>{slide--;switchWeek()};drawSlide();
 el('print').onclick=()=>window.print();
 const val=n=>form.elements[n].value.trim();
 let prior='',id='';
@@ -38,3 +56,5 @@ el('back').onclick=()=>{step--;show()};
 el('forward').onclick=()=>{step++;show()};
 show();
 function collect(){return fields.map(([name,title])=>title+' · '+val(name))}
+
+if(location.hash.startsWith('#quick-'))requestAnimationFrame(()=>el('quick-'+(slide+first)).scrollIntoView());
