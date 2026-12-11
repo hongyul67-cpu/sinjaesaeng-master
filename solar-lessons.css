@@ -2,3 +2,9 @@
 @page{size:A4 portrait;margin:13mm}@media print{body{background:white;font-size:10.5pt;color:black}main{max-width:none;padding:0}main>:not(#worksheet),#worksheet button{display:none}#worksheet{padding:0;margin:0;border:0}#worksheet td{height:7mm}.blank{min-height:9mm}#worksheet .log th,#worksheet .log td{padding:2px}.note{font-size:10pt}}
 .flow{display:block;padding:11px;background:#f0f5eb;border-left:5px solid #4c7347}.line{min-height:2.7em;border-bottom:1px solid #9aaba4}.graph{max-width:460px;display:block;width:100%;max-height:125px}.paper-table{font-size:.9em}.paper-table td,.paper-table th{padding:3px}.paper-table caption{text-align:left;font-weight:bold}.record td:first-child{font-weight:bold}
 @media print{#worksheet .line{min-height:11mm}#worksheet .graph{max-height:67px}#worksheet table{margin:2mm 0}#worksheet th,#worksheet td{height:auto;padding:2px 4px}#worksheet .flow{padding:4px;font-size:10pt}}
+
+#worksheet .line{border:0;margin:2mm 0;font-weight:600}
+#worksheet .line i{display:block;height:8.8mm;border-bottom:1px solid #536978}
+#worksheet .paper-table{font-size:10pt}
+#worksheet td,#worksheet th{word-break:keep-all;overflow-wrap:anywhere}
+@media print{#worksheet .flow{font-size:10.5pt}#worksheet .graph{max-height:36mm}#worksheet .line{margin:1.5mm 0;line-height:1.4}#worksheet h2{font-size:15pt}#worksheet th,#worksheet td{height:8.3mm;padding:1px 4px}#worksheet .paper-table{margin:1mm 0;line-height:1.25}#worksheet .paper-table caption{margin-bottom:0.6mm}#worksheet .flow{padding:1mm 2mm}}
