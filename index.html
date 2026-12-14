@@ -1435,6 +1435,7 @@ fetch('bank.enc',{cache:'no-store'}).then(r=>r.json())
 <script src="https://hongyul67-cpu.github.io/links/fig.js"></script>
 <script src="figs.js"></script>
 <script src="lesson.js"></script>
+<script src="solar-materials.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/board-pro.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/chalk.js"></script>
 <script>
@@ -1467,6 +1468,7 @@ function openBoard(){
     });
   })();
 
+  SolarMaterials.board(ALL);
   ALL.forEach(function(s){ if(units.indexOf(s.u)<0) units.push(s.u); });
   var menu = units.map(function(u){
     var list = ALL.filter(function(s){ return s.u===u; });
@@ -1492,5 +1494,5 @@ function openBoard(){
 document.getElementById('openBoard').onclick = openBoard;
 </script>
 <script src="https://hongyul67-cpu.github.io/links/collector.js" data-tool="신재생에너지 마스터"></script>
-<script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script><script>if(new URLSearchParams(location.search).get("board")==="1")openBoard()</script></body>
+<script src="https://hongyul67-cpu.github.io/links/lesson-nav.js" defer></script><script>{const params=new URLSearchParams(location.search);if(params.get('board')==='1'||params.has('bp-slide')||params.has('bp-sheet')||params.get('bp-order')==='1')openBoard()}</script></body>
 </html>

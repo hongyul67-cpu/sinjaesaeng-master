@@ -20,3 +20,5 @@
 .practice-card [role=status]{color:#104f47;font-weight:700}
 .answer-note{font-size:0.95rem}
 @media(max-width:520px){.weekly-table th,.weekly-table td{padding:5px 2px}.paper-table td,.paper-table th{padding:3px 2px}.paper-table{font-size:0.84rem}.graph{max-width:100%}.weekly-guide nav a{min-height:44px}.weekly-table table{font-size:14px}.weekly-table svg{min-width:495px}}
+
+@media print{.slide-activity-page #slide-activity-record .graph{max-height:30mm;width:auto}.slide-activity-page .weekly-table{overflow:visible}.slide-activity-page .weekly-table svg{min-width:0}.slide-activity-page #slide-activity-record .flow{margin:.4em 0;padding:.3em}.slide-activity-page #slide-activity-record .record{break-inside:avoid}}

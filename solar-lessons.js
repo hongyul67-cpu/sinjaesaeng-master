@@ -17,12 +17,13 @@ function switchWeek(event){
  // 공용 이동 띠가 제목을 탐색할 때는 연습·과제의 바로가기 위치를 보존합니다.
  if(!event.isTrusted){drawSlide();return}
  const current=new URL(location.href);
- current.searchParams.set('w',first+slide);current.hash='slides';
+ current.searchParams.set('w',first+slide);current.searchParams.delete('solar-part');current.hash='slides';
  history.replaceState(null,'',current);
  drawSlide();el('slides').scrollIntoView();
 }
 
-function drawSlide(){panels.forEach((p,i)=>p.hidden=i!==slide);const [title,text,ask]=deck[slide];el('heading').textContent=title;el('bodyText').textContent=text;el('ask').textContent=ask;el('prev').disabled=slide===0;el('next').disabled=slide===deck.length-1;el('position').textContent=(slide+1)+' / '+deck.length}
+let solarMaterialsReady=false;
+function drawSlide(){panels.forEach((p,i)=>p.hidden=i!==slide);const [title,text,ask]=deck[slide];el('heading').textContent=title;el('bodyText').textContent=text;el('ask').textContent=ask;el('prev').disabled=slide===0;el('next').disabled=slide===deck.length-1;el('position').textContent=(slide+1)+' / '+deck.length;if(solarMaterialsReady)window.SolarMaterials?.modulePage(first+slide,panels[slide]);}
 el('next').onclick=e=>{slide++;switchWeek(e)};el('prev').onclick=e=>{slide--;switchWeek(e)};drawSlide();
 el('print').onclick=()=>window.print();
 const val=n=>form.elements[n].value.trim();
@@ -60,3 +61,6 @@ show();
 function collect(){return fields.map(([name,title])=>title+' · '+val(name))}
 
 if(location.hash.startsWith('#quick-'))requestAnimationFrame(()=>el('quick-'+(slide+first)).scrollIntoView());
+
+solarMaterialsReady=true;
+drawSlide();
