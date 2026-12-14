@@ -251,7 +251,7 @@
   function modulePage(week,guide) {
     if (!window.SlideActivity || !guide) return;
     const section=document.getElementById('slides');
-    section.querySelectorAll('.slide-activity-nav').forEach(nav=>nav.remove());
+    if (guide.querySelector('.slide-activity-nav')) return;
     const item=weeks[week-1], title=document.getElementById('heading').textContent;
     const question=document.getElementById('ask').textContent;
     const tables=guide.querySelectorAll(':scope > .weekly-table');

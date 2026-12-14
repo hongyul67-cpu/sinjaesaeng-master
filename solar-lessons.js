@@ -23,7 +23,17 @@ function switchWeek(event){
 }
 
 let solarMaterialsReady=false;
-function drawSlide(){panels.forEach((p,i)=>p.hidden=i!==slide);const [title,text,ask]=deck[slide];el('heading').textContent=title;el('bodyText').textContent=text;el('ask').textContent=ask;el('prev').disabled=slide===0;el('next').disabled=slide===deck.length-1;el('position').textContent=(slide+1)+' / '+deck.length;if(solarMaterialsReady)window.SolarMaterials?.modulePage(first+slide,panels[slide]);}
+function drawSlide() {
+  panels.forEach((panel,index) => { panel.hidden = index !== slide; });
+  const [title,text,question] = deck[slide];
+  el('heading').textContent = title;
+  el('bodyText').textContent = text;
+  el('ask').textContent = question;
+  el('prev').disabled = slide === 0;
+  el('next').disabled = slide === deck.length - 1;
+  el('position').textContent = (slide + 1) + ' / ' + deck.length;
+  if (solarMaterialsReady) window.SolarMaterials?.modulePage(first + slide,panels[slide]);
+}
 el('next').onclick=e=>{slide++;switchWeek(e)};el('prev').onclick=e=>{slide--;switchWeek(e)};drawSlide();
 el('print').onclick=()=>window.print();
 const val=n=>form.elements[n].value.trim();
