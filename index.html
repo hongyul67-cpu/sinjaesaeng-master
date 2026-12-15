@@ -6,7 +6,7 @@
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/print-exam.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/cbt-exam.js"></script>
-<script src="https://hongyul67-cpu.github.io/links/cbt-home.js"></script>   <!-- 첫 화면 공용 틀 (cbt-exam.js 다음) -->
+<script src="https://hongyul67-cpu.github.io/links/cbt-home.js?v=448fe74"></script>   <!-- 첫 화면 공용 틀 (cbt-exam.js 다음) -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>신재생에너지 마스터</title>
@@ -240,7 +240,7 @@ span.gi-veil{display:inline-block}
 <!-- data-build 은 빌드할 때 build_lock.py 가 박는 배포 표식이다.
      지금 올라간 것이 몇 번째 빌드인지 화면만 봐도 알 수 있고,
      bank.enc 에 표식이 없을 때의 대비책으로도 쓴다. -->
-<body data-build="b1036b3c"><details id="weeklyPapers" style="padding:14px 18px;margin:10px auto;max-width:920px;background:white;color:#123c48;border:1px solid #b2caca;border-radius:12px"><summary style="font-weight:bold;cursor:pointer">17주 수업 자료 · 유인물과 보충지</summary><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:13px 0"><b>태양광 발전의 에너지 흐름</b><a style="padding:5px;color:#0a5264" href="handout/w01.html">1주</a><a style="padding:5px;color:#0a5264" href="handout/w02.html">2주</a><a style="padding:5px;color:#0a5264" href="handout/w03.html">3주</a><a style="padding:5px;color:#0a5264" href="handout/w04.html">4주</a><a style="padding:5px;color:#0a5264" href="handout/w05.html">5주</a><a style="color:#0a5264" href="handout/m1-plus.html">보충지 1</a></div><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:13px 0"><b>설치 후보의 조건과 발전 기록</b><a style="padding:5px;color:#0a5264" href="handout/w06.html">6주</a><a style="padding:5px;color:#0a5264" href="handout/w07.html">7주</a><a style="padding:5px;color:#0a5264" href="handout/w08.html">8주</a><a style="padding:5px;color:#0a5264" href="handout/w09.html">9주</a><a style="padding:5px;color:#0a5264" href="handout/w10.html">10주</a><a style="padding:5px;color:#0a5264" href="handout/w11.html">11주</a><a style="color:#0a5264" href="handout/m2-plus.html">보충지 2</a></div><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:13px 0"><b>발전 일지 점검과 판단 정정</b><a style="padding:5px;color:#0a5264" href="handout/w12.html">12주</a><a style="padding:5px;color:#0a5264" href="handout/w13.html">13주</a><a style="padding:5px;color:#0a5264" href="handout/w14.html">14주</a><a style="padding:5px;color:#0a5264" href="handout/w15.html">15주</a><a style="padding:5px;color:#0a5264" href="handout/w16.html">16주</a><a style="padding:5px;color:#0a5264" href="handout/w17.html">17주</a><a style="color:#0a5264" href="handout/m3-plus.html">보충지 3</a></div></details>
+<body data-build="b1036b3c">
 
 <!-- ══════════════ 잠금 화면 ══════════════ -->
 <div id="lock">
@@ -634,22 +634,6 @@ function homeNew(){
   ];
 
   const secs = [];
-  const lessons = [
-    ['solar-flow.html','1~3차시 · 태양광 발전의 에너지 흐름'],
-    ['site-compare.html','4~6차시 · 설치 후보의 조건과 발전 기록'],
-    ['output-review.html','7~8차시 · 발전 일지 점검과 판단 정정']
-  ];
-  const source = new URLSearchParams(location.search);
-  secs.push({id:'solar-lessons',type:'html',title:'차시별 학습지와 파일 과제',
-    html:lessons.map(([file,title]) => {
-      const url = new URL(file,location.href);
-      const rc = source.get('rc');
-      if(rc && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(rc)){
-        url.searchParams.set('rc',rc);
-        if(source.has('sec'))url.searchParams.set('sec',source.get('sec'));
-      }
-      return '<p><a href="'+esc(url.href)+'">'+title+'</a></p>';
-    }).join('')});
   if(window.Rank && Rank.card) secs.push({id:'rank', type:'html', title:'🏆 내 계급', html: Rank.card()});
   if(opened){
     secs.push({id:'chap', type:'list', title:'📘 적중예상문제 — 단원별', desc: BANK.length+'단원 '+FLAT.length+'문항 · 📚 개념 → 📖 학습 → 🏁 시험',
