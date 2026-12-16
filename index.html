@@ -5,7 +5,7 @@
 <!-- 수업용 「모두 같은 문제」 — ?fix=1 로 열면 문제·보기 순서가 고정됩니다 -->
 <script src="https://hongyul67-cpu.github.io/links/fixorder.js"></script>
 <script src="https://hongyul67-cpu.github.io/links/print-exam.js"></script>
-<script src="https://hongyul67-cpu.github.io/links/cbt-exam.js"></script>
+<script src="https://hongyul67-cpu.github.io/links/cbt-exam.js?v=e0ab9d8"></script>
 <script src="https://hongyul67-cpu.github.io/links/cbt-home.js?v=448fe74"></script>   <!-- 첫 화면 공용 틀 (cbt-exam.js 다음) -->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -222,25 +222,12 @@ body{
 .figfail{background:#FFF0F4;border:2px dashed #FFC7D6;border-radius:16px;padding:12px 14px;
   color:var(--bad);font-size:14px;margin:4px 0 14px}
 </style>
-<style>
-/* 수업 슬라이드 정답 유출 막기(12-09) — 그림·캡션·발문·퀴즈 글자에 그 장의 빈칸 답이 있으면 빈칸을 다 열 때까지 흐리게 가린다.
-   재료기호 마스터와 같은 방식. 빈칸(.bp-bl)이 하나라도 닫혀 있으면 흐림 — 열리는 대로 CSS 가 알아서 걷는다. 크게 보기 창(#bp-zin)도 같다. */
-.gi-vw{position:relative}
-.gi-veil{transition:filter .35s,opacity .35s}
-span.gi-veil{display:inline-block}
-#bp-in:has(.bp-bl:not(.on)) .gi-veil,#bp-zin:has(.bp-bl:not(.on)) .gi-veil{filter:blur(9px) grayscale(.3);opacity:.75}
-.gi-vw::after{content:"🔒 빈칸을 다 열면 그림이 보여요";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;color:#2b2f3a;border:2px solid #c9d3ea;border-radius:12px;padding:.35em .9em;font-size:clamp(12px,1.1vw,20px);font-weight:700;white-space:nowrap;pointer-events:none;display:none}
-#bp-in:has(.bp-bl:not(.on)) .gi-vw::after,#bp-zin:has(.bp-bl:not(.on)) .gi-vw::after{display:block}
-/* 발문·퀴즈 글이 빈칸 답을 말하면 퀴즈 통째로(문제·보기·해설) 흐림 — 보기 하나만 흐리면 그게 정답 힌트가 된다 */
-.gi-qlock{display:none;font-size:.78em;font-weight:700;background:#fff;color:#2b2f3a;border:2px solid #c9d3ea;border-radius:10px;padding:.05em .6em;margin-right:.45em;vertical-align:middle}
-#bp-in:has(.bp-bl:not(.on)) .gi-qlock,#bp-zin:has(.bp-bl:not(.on)) .gi-qlock{display:inline-block}
-.ps-root .gi-qlock{display:none!important}
-</style>
+
 </head>
 <!-- data-build 은 빌드할 때 build_lock.py 가 박는 배포 표식이다.
      지금 올라간 것이 몇 번째 빌드인지 화면만 봐도 알 수 있고,
      bank.enc 에 표식이 없을 때의 대비책으로도 쓴다. -->
-<body data-build="19b5be6f">
+<body data-build="b2daed88">
 
 <!-- ══════════════ 잠금 화면 ══════════════ -->
 <div id="lock">
@@ -302,7 +289,7 @@ span.gi-veil{display:inline-block}
     <div id="examWrap" class="hidden">
       <h2 style="margin:26px 0 10px;font-size:20px">📜 기출문제 <span class="pill warm" id="examRoundN"></span></h2>
       <div style="color:var(--dim);font-size:13.5px;margin:-4px 0 12px">
-        회차 그대로 60문항입니다. <b>회차 시험</b>은 문제·보기 차례를 섞어 냅니다(수업용 링크로 들어오면 교재 차례 그대로).
+        수록 문항은 회차별로 57~60개입니다. <b>회차 시험</b>은 문제·보기 차례를 섞어 냅니다(수업용 링크로 들어오면 교재 차례 그대로).
       </div>
       <div id="examList" class="grid"></div>
     </div>
@@ -424,7 +411,10 @@ const CIRC = ['①','②','③','④'];
 
 /* 교재 그림은 enc/<파일명>.enc 에 잠겨 있다. src 를 바로 박지 않고 data-enc 만
    달아 두었다가, 화면을 그린 뒤 fillImgs() 가 받아서 풀어 넣는다. */
+const cmpSources = new Set(["x2016e-q47.jpg", "x2019-2-q9.jpg", "x2019-3-q16.jpg", "x2024-3-q39.jpg"]);
+const cmpDiagram='data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 480 216\" width=\"480\" height=\"216\">\n<rect width=\"480\" height=\"216\" fill=\"#fff\" rx=\"10\"/>\n<g fill=\"none\" stroke=\"#263d55\" stroke-width=\"2.5\" stroke-linejoin=\"round\">\n<path d=\"M24 79H207V41L334 108 207 175V137H24M334 108H440\"/>\n<path stroke=\"#18746a\" d=\"M24 53Q59 14 94 48T164 43\"/>\n<path stroke=\"#bb5422\" d=\"M24 192L42 155 60 192 78 155 96 192 114 155 132 192 150 155 168 192\"/>\n</g><circle cx=\"400\" cy=\"108\" r=\"5\" fill=\"#263d55\"/>\n<g fill=\"#192e44\" font-size=\"18\" font-family=\"sans-serif\"><text x=\"25\" y=\"73\">제어 신호</text>\n<text x=\"25\" y=\"128\">삼각파</text><text x=\"216\" y=\"87\" font-size=\"24\">+</text>\n<text x=\"216\" y=\"145\" font-size=\"24\">−</text><text x=\"237\" y=\"115\">비교기</text><text x=\"389\" y=\"90\" font-size=\"24\">㉠</text></g></svg>");
 function imgTag(path, cls){
+  if(cmpSources.has(String(path).split('/').pop())) return '<img' + (cls ? ' class="'+cls+'"' : '') + ' src="'+cmpDiagram+'" alt="비교기의 양 입력은 제어 신호, 음 입력은 삼각파이며 출력 지점은 ㉠">';
   if(!path) return '';
   const name = String(path).split('/').pop();
   return '<img' + (cls ? ' class="'+cls+'"' : '') + ' data-enc="' + esc(name) + '" alt="교재 그림">';
@@ -467,6 +457,7 @@ function fillImgs(root){
 /* 교사용 시험지 PDF(links/print-exam.js) — 교사 암호로 열었을 때만 단추가 보인다.
    그림은 화면과 같은 enc/ 암호문을 내용키(CK)로 풀어 넘긴다. */
 function encImgUrl(path){
+  if(cmpSources.has(String(path).split('/').pop())) return Promise.resolve(cmpDiagram);
   const name = String(path||'').split('/').pop();
   if(!CK || !name) return Promise.resolve('');
   if(imgCache[name]) return Promise.resolve(imgCache[name]);
@@ -623,7 +614,7 @@ function homeNew(){
      desc: opened ? '전 단원에서 20문항 · 다 풀고 한 번에 채점 · 시간 제한 없음' : LOCKED,
      badge: best.all!=null ? '최고 '+best.all+'점' : '', onClick: L(startExam)},
     {id:'past', kind:'exam', icon:'📜', title:'기출문제 '+(nR||'')+'회차',
-     desc: opened ? '회차 그대로 60문항 · 60분 실제 시험 화면 — 아래 회차 목록에서 골라요' : LOCKED,
+     desc: opened ? '회차별 57~60문항 · 60분 연습 — 아래에서 회차를 골라요' : LOCKED,
      onClick: opened ? ()=>{ const s=document.querySelector('.ch-root [data-sec=rounds]'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); } : lockFocus},
     {id:'wrong', kind:'review', icon:'📕', title:'오답노트', badge: wrong.length ? wrong.length+'개' : '',
      desc: wrong.length ? '틀린 문제 · 내가 고른 답 · 정답 · 해설을 모아 봐요' : '아직 쌓인 오답이 없어요',
@@ -792,7 +783,7 @@ function roundCbt(ei, on, list){
   CBTExam.start({ tool:'신재생에너지발전설비기능사(태양광) 필기', title: lab + (on ? ' · 섞어서' : ''),
     items: list.map((q,i)=>({ q: br(q.q), o: (q.ch||[]).map(esc), a: q.a-1, img: q.img, no: q.no,
       e: br(q.ex) + imgTag(q.exImg) })),
-    minutes: 60, pass:{ score:60 }, calc:true,
+    minutes: 60, pass:{ score:60, exactTotal:true }, calc:true,
     img: it => encImgUrl(it.img), paint: node => fillImgs(node),
     retryText:'같은 회차 다시', onRetry: ()=> startRoundExam(ei, on),
     onExit: ()=>{ renderHome(); go('Home'); },
@@ -827,7 +818,7 @@ function cxRun(o){
     items: list.map(q=>({ q: br(q.q), o:(q.ch||[]).map(esc), a: q.a-1, img: q.img, no: q.no,
       subject: o.subj ? tagOf(q) : undefined,
       e: (br(q.ex) + imgTag(q.exImg)) || '<span style="color:#5a6878">교재에 해설이 없는 문항이에요.</span>' })),
-    practice: !!o.practice, minutes: o.practice ? undefined : 0, pass: o.practice ? false : {score:60},
+    practice: !!o.practice, minutes: o.practice ? undefined : 0, pass: o.practice ? false : {score:60, exactTotal:true},
     peek: o.practice && o.learn ? '정답 확인' : false,   // 학습: 고르지 않고 정답·해설 열기(예전 학습 모드 단추 이름 그대로, 연 문항은 틀린 것으로 셈·오답노트엔 안 넣음)
     calc: true, i: o.i0 || 0,
     img: it => encImgUrl(it.img), paint: node => fillImgs(node),
@@ -1048,7 +1039,7 @@ function finish(){
     else { wrongs.push({q:q, pick:Q.pick[i]}); if(Q.mode==='test') noteWrong(q, Q.pick[i]); }
   });
   const skip = all - total;
-  const score = Math.round(correct/total*100);
+  const score = Math.round(correct/total*10000)/100;
   const dur = Math.round((Date.now()-Q.t0)/1000);
   const modeName = Q.mode==='learn' ? '학습' : '시험';
 
@@ -1428,30 +1419,6 @@ function openBoard(){
     alert('수업 슬라이드를 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.'); return;
   }
   var ALL = window.LESSON, LF = window.LESSFIG || {}, units = [];
-  /* 수업 슬라이드 정답 유출 막기(12-09) — 그림·캡션·발문·퀴즈 글자에 그 장 빈칸({{답}})이 있으면 흐림으로 감싼다.
-     띄어쓰기·기호·그림의 ? 이름표는 빼고 견준다(판정기와 같은 기준). 빈칸을 다 열면 CSS 가 걷는다. */
-  (function(){
-    var norm=function(x){ return String(x).replace(/<[^>]+>/g," ").replace(/&[a-z#0-9]+;/gi," ").replace(/[\s·,()\[\]~\-–—→\/:.「」『』'"“”‘’!?]+/g,""); };
-    var leak=function(txt,pts){
-      var T=norm(txt), re=/\{\{([^}]+)\}\}/g, m, all=(pts||[]).join(" ");
-      while((m=re.exec(all))){ var A=norm(m[1]); if(A && T.indexOf(A)>=0) return true; }
-      return false;
-    };
-    var QLOCK=function(w){ return '<span class="gi-qlock">🔒 빈칸을 다 열면 '+w+'가 보여요</span>'; };
-    var VW=function(x){ return '<span class="gi-veil">'+x+'</span>'; };
-    (ALL||[]).forEach(function(s){
-      if(!s || s._gv) return; s._gv=1;
-      var lk=function(t){ return t!=null && t!=='' && leak(t,s.pts); };
-      if(s.svg && lk(s.svg)) s.svg='<div class="gi-vw"><div class="gi-veil">'+s.svg+'</div></div>';
-      if(s.fig && typeof LF!=='undefined' && LF[s.fig]){ try{ if(lk(LF[s.fig]())) s._fv=1; }catch(e){} }
-      if(s.cap && lk(s.cap)) s.cap=VW(s.cap);
-      if(lk(s.ask)) s.ask=QLOCK('발문')+VW(s.ask);
-      if(s.ansq && (lk(s.ansq) || (s.anso||[]).some(lk) || lk(s.anse))){
-        s.ansq=QLOCK('퀴즈')+VW(s.ansq); s.anso=(s.anso||[]).map(VW); if(s.anse) s.anse=VW(s.anse);
-      } else if(!s.ansq && lk(s.anse)) s.anse=VW(s.anse);
-    });
-  })();
-
   SolarMaterials.board(ALL);
   ALL.forEach(function(s){ if(units.indexOf(s.u)<0) units.push(s.u); });
   var menu = units.map(function(u){
@@ -1466,12 +1433,11 @@ function openBoard(){
               run:{ kind:'blank' } });
   BoardPro.open({
     title:'📽️ 신재생에너지 · 수업 슬라이드',
-    sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
-        '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
+    sub:'그림과 요점 → 같이 복습하자 → 근거 확인 · 단원 끝에서 형성평가',
     menu: menu,
     fig: function(s){
       var h = (s.fig && LF[s.fig]) ? LF[s.fig]() : '';
-      return (h && s._fv) ? '<div class="gi-vw"><div class="gi-veil">'+h+'</div></div>' : h;   /* 정답 유출 막기(12-09) */
+      return h;
     }
   });
 }

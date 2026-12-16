@@ -231,20 +231,78 @@
     url.hash = part==='demo' ? 'solar-demo-'+week : 'slides';
     return url.href;
   }
+  const references = {
+  "1": [
+    "재생에너지법 제2조 · 현행 정의",
+    "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1035335029"
+  ],
+  "4": [
+    "풍력의 강풍 정지 · 기종마다 다른 정지 풍속",
+    "https://www.energy.gov/cmei/wind/articles/how-do-wind-turbines-survive-severe-weather-and-storms"
+  ],
+  "14": [
+    "표준시험조건 · 미국 국립재생에너지연구소",
+    "https://www.nrel.gov/docs/fy18osti/68696.pdf#page=4"
+  ],
+  "19": [
+    "태양전지의 온도와 출력 · 미국 에너지부",
+    "https://www.energy.gov/cmei/systems/solar-photovoltaic-performance-and-efficiency-basics"
+  ],
+  "34": [
+    "전기사업법 시행규칙 제4조 · 허가 신청서",
+    "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=291405"
+  ],
+  "35": [
+    "재생에너지법 시행령 제18조의8 · 공급인증서",
+    "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&chrClsCd=010202&efYd=20261117&lsiSeq=291877"
+  ],
+  "41": [
+    "산업안전보건기준 제318조 · 전기작업자의 제한",
+    "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1016699391"
+  ],
+  "42": [
+    "산업안전보건기준 제323조 · 절연용 보호구",
+    "https://law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1029199137"
+  ],
+  "43": [
+    "산업안전보건기준 제42조 · 추락 방지",
+    "https://www.law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1028063341"
+  ],
+  "44": [
+    "산업안전보건기준 제319조 · 정전전로 작업",
+    "https://www.law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030668601"
+  ],
+  "45": [
+    "전기사업법 시행규칙 제2조 · 전압 구분",
+    "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1030592023"
+  ],
+  "46": [
+    "재생에너지법 제5조 · 기본계획",
+    "https://www.law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=900473154"
+  ],
+  "47": [
+    "대한전기협회 · KEC 142.3.1 질의회신",
+    "https://kec.kea.kr/sub_coun/qna.php?b_name=qna&mode=view&number=10850"
+  ]
+};
   function board(slides) {
     const seen = new Set();
     for (const [i,s] of slides.entries()) {
       const number=i+1, other=companion[i];
       s.materialId='solar-book-'+number;
       s.materials=[{label:'함께 볼 개념 · '+slides[other-1].t,url:boardUrl(other)}];
+      if (references[number]) s.materials.push({label:references[number][0],url:references[number][1]});
       if(number===1)s.materials.unshift({label:'처음 여는 수업 · 에너지원과 장치 구분',note:'햇빛·바람·흐르는 물부터 말해 보세요. 이어서 태양광 모듈·풍력 터빈·수차를 해당 에너지원에 짝지어 봅니다. 햇빛과 햇빛을 받는 장치는 서로 다른 칸에 씁니다.'});
       for(const [w,item] of weeks.entries()) {
         if(item.board!==number)continue;
-        s.materials.push({label:'다른 사례에 적용 · '+item.title,url:moduleUrl(w+1)});
+        s.materials.push({label:'응용 · '+item.title,url:moduleUrl(w+1)});
+        const suffix = String(w+1).padStart(2,'0');
+        s.materials.push({label:'응용 · '+(w+1)+'주 유인물',url:new URL('handout/w'+suffix+'.html',location.href).href},
+          {label:'응용 · '+(w+1)+'주 PC 짝 실습',url:new URL('handout/class-w'+suffix+'.html#practice',location.href).href});
       }
       if(!seen.has(s.u)) {
         const [q,o,a,e]=assessments[seen.size];seen.add(s.u);
-        s.assessment={q,o,a,e};
+        if (!s.ansq) s.assessment={q,o,a,e};  // 장별 형성평가가 있으면 우선 사용
       }
     }
   }
@@ -259,14 +317,14 @@
     const extra=guide.querySelector('nav a[href*="-plus.html"]');
     const weekly=guide.querySelector('nav a[href*="handout/w"]');
     const demoPart=new URLSearchParams(location.search).get('solar-part')==='demo';
-    const common=[{label:'연결 교재 설명 장 · '+item.lesson,url:boardUrl(item.board)},
-      {label:'이 주 유인물 · 자료와 후속 문항',url:weekly.href},{label:'쉬운 단계와 심화',url:extra.href}];
+    const common=[{label:'응용 · 관련 교실 수업 장 · '+item.lesson,url:boardUrl(item.board)},
+      {label:'응용 · 유인물과 후속 문항',url:weekly.href},{label:'응용 · 쉬운 단계와 심화 (닫으면 보던 장으로)',url:extra.href}];
     const commonFields='짝이 대조할 수 있도록 표의 행·단위, 그림의 화살표 또는 사용한 문장을 적으세요.';
-    const options={title,source:[document.getElementById('bodyText'),section.querySelector(':scope > .flow'),section.querySelector(':scope > svg.graph'),tables[0]].filter(Boolean),
+    const options={title,source:[document.getElementById('bodyText'),section.querySelector(':scope > .flow'),section.querySelector(':scope > svg.graph:not([hidden])'),tables[0]].filter(Boolean),
       questions:[question,commonFields],url:moduleUrl(week),key:'solar/module/'+week,current:!demoPart,
-      items:[...common,{label:'같은 화면의 교사 시범 · '+demo.textContent.trim(),url:moduleUrl(week,'demo')}],anchor:tables[0],where:'afterend'};
+      items:[...common,{label:'응용 · 같은 화면의 교사 시범 · '+demo.textContent.trim(),url:moduleUrl(week,'demo')}],anchor:tables[0],where:'afterend'};
     if(window.SlideActivity.mount(options))return;
-    window.SlideActivity.mount({title:demo.textContent.trim(),source:[tables[1]],questions:['시범 표에서 처음 확인할 값이나 말은 무엇인가요?',commonFields],
+    window.SlideActivity.mount({title:demo.textContent.trim(),source:[tables[1]],questions:['시범 표의 첫 칸에서 출발해 마지막 칸의 답이 나온 까닭을 설명하세요.',commonFields],
       url:moduleUrl(week,'demo'),key:'solar/demo/'+week,current:demoPart,
       items:[{label:'이 주 설명 장으로 · '+title,url:moduleUrl(week)},...common],anchor:tables[1],where:'afterend'});
   }

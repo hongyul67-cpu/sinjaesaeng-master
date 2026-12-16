@@ -21,6 +21,18 @@ var FIGS = (function () {
   var t = F.t, box = F.box, line = F.line, arrow = F.arrow, callout = F.callout, path = F.path, poly = F.poly;
 
   /* ── 작은 도우미 ─────────────────────────────── */
+
+  /* 기록을 비교하는 그림. 색과 함께 확인 항목 이름을 표시한다. */
+  function compareNotes(title, rows) {
+    var s = t(240, 21, title, {a:'m', b:1, size:16, c:C.ink});
+    rows.forEach(function(row, i) {
+      var y = 43 + i * 50, color = [C.blue, C.green, C.orange][i%3];
+      s += box(8, y, 112, 41, {fill:'#f1f5f9', c:color, r:6}) +
+        t(64, y+21, row[0], {a:'m', size:14, c:color, b:1}) +
+        t(130, y+21, row[1], {size:14, c:C.ink});
+    });
+    return F.svg(480, 47+rows.length*50, s);
+  }
   function r1(v) { return Math.round(v * 10) / 10; }
   function dot(x, y, r, c) { return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 3) + '" fill="' + (c || C.ink) + '"/>'; }
   function ell(cx, cy, rx, ry, o) {
@@ -225,7 +237,7 @@ var FIGS = (function () {
     } },
 
   windcurve: { cards: ['0|풍력발전'],
-    cap: '풍속과 출력 — 3m/s 부터 발전, 13~15m/s 가 최적, 25m/s 이상이면 멈춘다 (곡선 모양은 개념)',
+    cap: '가상 풍력기의 출력 곡선이다. 시동·정격·정지 풍속은 기종별로 다르다.',
     draw: function () {
       var s = '', ox = 56, oy = 226, W = 390, H = 150, vmax = 30;
       function X(v) { return ox + W * v / vmax; }
@@ -241,9 +253,9 @@ var FIGS = (function () {
         s += line(X(a[0]), oy, X(a[0]), oy + 6, { w: 1.4 }) + t(X(a[0]), oy + 18, a[1], { a: 'm', size: 14, b: 1, c: a[2], ans: a[0] === 25 });
       });
       s += callout(X(3), oy - 2, X(3) + 6, oy - 58, '발전 시작 3', { a: 's', size: 14, ans: 1 });
-      s += t((X(13) + X(15)) / 2, oy - H - 18, '최적', { a: 'm', size: 15, b: 1, c: C.green });
+      s += t((X(13) + X(15)) / 2, oy - H - 18, '정격 부근', { a: 'm', size: 15, b: 1, c: C.green });
       s += callout(X(25), oy - H + 30, X(25) + 12, oy - H + 60, '정지', { a: 's', c: C.red, tc: C.red, b: 1 });
-      s += t(ox + 12, 30, '효율 — 이론 최대 59.3 % · 실제 20~40 %', { size: 14, b: 1, ans: 1 });
+      s += t(ox + 12, 30, '예시 기종의 출력 곡선', { size: 14, b: 1, ans: 1 });
       return F.svg(480, 262, s);
     } },
 
@@ -354,7 +366,7 @@ var FIGS = (function () {
     } },
 
   oceangeo: { cards: ['0|지열 · 해양 · 태양열'],
-    cap: '온도차 — 바다는 표층과 심층의 온도차(17℃)를, 땅속은 깊어질수록 오르는 온도를 쓴다',
+    cap: '온도차 — 바다는 표층과 심층의 온도차(그림은 예시)를, 땅속은 깊어질수록 오르는 온도를 쓴다',
     draw: function () {
       var s = '';
       s += t(120, 28, '해양 온도차발전', { a: 'm', b: 1, size: 17 });
@@ -382,13 +394,13 @@ var FIGS = (function () {
     } },
 
   plancycle: { cards: ['0|정책 · 계획 · 발전설비 비중'],
-    cap: '「주기」와 「계획기간」 — 기본계획은 5년마다 새로 세우고 한 번에 10년 앞을 본다',
+    cap: '「주기」와 「계획기간」 — 기본계획은 5년마다 새로 세우고 한 번에 10년 이상을 내다본다',
     draw: function () {
       var s = '', ox = 30, W = 420, Y = 16;
       function X(y) { return ox + W * y / Y; }
       for (var y = 0; y <= Y; y += 2) s += line(X(y), 236, X(y), 242, { w: 1.2 }) + t(X(y), 254, String(y), { a: 'm', size: 13, c: C.sub });
       s += line(ox, 236, ox + W, 236, { w: 1.4 }) + t(ox + W, 222, '년', { a: 'e', size: 13, c: C.sub });
-      s += t(ox, 26, '신재생에너지 기본계획', { b: 1, c: C.blue });
+      s += t(ox, 26, '재생에너지 기본계획', { b: 1, c: C.blue });
       [0, 5, 10].forEach(function (a, i) {
         var yy = 44 + i * 22, w = Math.min(10, Y - a);
         s += box(X(a), yy, X(a + w) - X(a), 16, { fill: i ? '#fff' : C.blueL, c: C.blue, r: 4, w: 1.4, dash: i ? '4 3' : '' });
@@ -407,7 +419,7 @@ var FIGS = (function () {
     } },
 
   share: { cards: ['0|정책 · 계획 · 발전설비 비중'],
-    cap: '발전 설비용량 비중 — LNG > 석탄 > 신재생에너지 > 원자력 > 기타',
+    cap: '과거 분류를 적용한 가상 설비용량 비교 예시 — LNG > 석탄 > 신재생에너지 > 원자력 > 기타',
     draw: function () {
       var s = '', rows = [['LNG', 30], ['석탄', 28], ['신재생에너지', 22], ['원자력', 18], ['기타', 2]];
       rows.forEach(function (r, i) {
@@ -708,13 +720,13 @@ var FIGS = (function () {
   /* ═══════════ 02 태양광발전시스템의 개요 ═══════════ */
 
   scale: { cards: ['1|셀 · 모듈 · 스트링 · 어레이'],
-    cap: '셀 → 모듈 → 스트링 → 어레이 — 셀 한 장은 0.5~0.6V 뿐이라 여러 장을 이어 키운다',
+    cap: '셀 → 모듈 → 스트링 → 어레이 — 셀을 모아 모듈을 만들고 모듈을 연결한다',
     draw: function () {
       var s = '';
       /* 셀 */
       s += box(22, 88, 46, 46, { fill: '#1e3a8a', c: C.ink, r: 2, w: 1.6 });
       s += line(22, 111, 68, 111, { c: '#93c5fd', w: 0.8 }) + line(45, 88, 45, 134, { c: '#93c5fd', w: 0.8 });
-      s += t(45, 64, '셀', { a: 'm', b: 1, size: 17, ans: 1 }) + t(45, 156, '0.5~0.6V', { a: 'm', size: 13, b: 1, c: C.blue, ans: 1 });
+      s += t(45, 64, '셀', { a: 'm', b: 1, size: 17, ans: 1 }) + t(45, 156, '전기 생성', { a: 'm', size: 13, b: 1, c: C.blue, ans: 1 });
       s += arrow(76, 111, 100, 111, { w: 1.6, head: 9 });
       /* 모듈 */
       s += panel(106, 76, 64, 96, 4, 6);
@@ -757,10 +769,10 @@ var FIGS = (function () {
     } },
 
   photo2: { cards: ['1|광전효과와 광기전력 효과'],
-    cap: '광전효과는 금속에서 전자가 튀어나오고, 광기전력 효과는 반도체에 전위차가 생긴다 — 태양전지는 광기전력',
+    cap: '외부 광전효과는 금속에서 전자가 튀어나오고, 광기전력 효과는 반도체에 전위차가 생긴다 — 태양전지는 광기전력',
     draw: function () {
       var s = '';
-      s += t(120, 22, '광전효과', { a: 'm', b: 1, size: 17 });
+      s += t(120, 22, '외부 광전효과', { a: 'm', b: 1, size: 17 });
       s += box(30, 150, 180, 44, { fill: C.grayM, c: C.ink, r: 3, label: '금속', size: 16, ans: 1 });
       s += F.path('M40,72 q8,-8 16,0 t16,0 t16,0 t16,0', { c: C.purple, w: 2 }) + arrow(104, 72, 118, 144, { c: C.purple, w: 2 });
       s += t(30, 50, '진동수 높은 빛', { size: 13, c: C.purple, b: 1 });
@@ -772,12 +784,12 @@ var FIGS = (function () {
       s += box(270, 140, 180, 54, { fill: C.redL, c: C.red, r: 2, label: 'P형', size: 14, lc: C.red });
       s += arrow(330, 50, 350, 104, { c: C.orange, w: 2 }) + arrow(370, 50, 390, 104, { c: C.orange, w: 2 }) + t(300, 56, '빛', { a: 'e', b: 1, c: C.orange });
       s += line(460, 112, 460, 192, { c: C.green, w: 1.4 }) + t(466, 152, 'V', { b: 1, c: C.green });
-      s += t(360, 220, '빛 쪽과 반대쪽에 전위차', { a: 'm', size: 14, b: 1 });
+      s += t(360, 220, '전하 분리로 전위차 생성', { a: 'm', size: 14, b: 1 });
       return F.svg(480, 240, s);
     } },
 
   depletion: { cards: ['1|반도체 — 도핑 · 억셉터 · 도너 · 공핍층', '0|태양광발전의 원리'],
-    cap: '공핍층 — P형과 N형을 붙이면 접합면에서 정공과 전자가 만나 사라져, 캐리어가 없는 층이 생긴다',
+    cap: '공핍층 — P형과 N형을 붙이면 접합면에서 정공과 전자가 만나 사라져, 이동 가능한 전하가 적은 층이 생긴다',
     draw: function () {
       var s = '', y = 60, h = 130;
       s += box(30, y, 190, h, { fill: C.redL, c: C.red, r: 3, w: 1.6 });
@@ -787,7 +799,7 @@ var FIGS = (function () {
       s += t(355, 40, 'N형', { a: 'm', b: 1, size: 18, c: C.blue });
       [[60, 90], [110, 130], [160, 100], [70, 160], [150, 165]].forEach(function (p) { s += hole(p[0], p[1]); });
       [[300, 95], [350, 140], [410, 100], [320, 165], [420, 160]].forEach(function (p) { s += elec(p[0], p[1]); });
-      s += t(240, 110, '캐리어', { a: 'm', size: 14, c: C.orange, b: 1, halo: false }) + t(240, 130, '없음', { a: 'm', size: 14, c: C.orange, b: 1, halo: false });
+      s += t(240, 110, '캐리어', { a: 'm', size: 14, c: C.orange, b: 1, halo: false }) + t(240, 130, '적음', { a: 'm', size: 14, c: C.orange, b: 1, halo: false });
       s += arrow(268, 170, 212, 170, { c: C.green, w: 1.8, head: 9 }) + t(240, 184, '전기장', { a: 'm', size: 13, c: C.green, b: 1, halo: false });
       s += t(240, 220, '공핍층', { a: 'm', b: 1, size: 18, c: C.orange, ans: 1 });
       return F.svg(480, 240, s);
@@ -833,7 +845,7 @@ var FIGS = (function () {
       var lab = [['유리(저철분)', 65], ['EVA', 90], ['셀', 112], ['EVA', 134], ['백시트', 153]];
       lab.forEach(function (l, k) { s += callout(x + w - 20, l[1], 344, 34 + k * 34, l[0], { b: k === 2 || k === 4, ans: k !== 2 }); });
       s += callout(x - 5, 160, 40, 196, '프레임', { a: 'm' });
-      s += t(240, 212, '셀 두께는 약 100μm 면 충분', { a: 'm', size: 13, c: C.sub, b: 1 });
+      s += t(240, 212, '일반적인 결정질 모듈의 단면 예시', { a: 'm', size: 13, c: C.sub, b: 1 });
       return F.svg(480, 228, s);
     } },
 
@@ -913,7 +925,7 @@ var FIGS = (function () {
     } },
 
   celltypes: { cards: ['1|태양전지의 종류'],
-    cap: '태양전지의 갈래 — 다결정은 결정질이다(박막이 아니다). 박막은 결정질의 약 1/100 두께',
+    cap: '태양전지의 갈래 — 다결정은 결정질이다(박막이 아니다). 층 두께는 소재와 공정에 따라 달라진다',
     draw: function () {
       var s = '';
       s += box(170, 16, 140, 36, { fill: C.grayL, label: '태양전지', size: 16 });
@@ -930,7 +942,7 @@ var FIGS = (function () {
       /* 두께 비교 */
       s += t(24, 238, '두께', { size: 13, c: C.sub, b: 1 });
       s += box(64, 226, 120, 24, { fill: C.blueL, c: C.blue, r: 2, w: 1.2 }) + t(190, 238, '결정질', { size: 13, c: C.blue, b: 1 });
-      s += box(256, 237, 120, 2, { fill: C.orange, c: C.orange, r: 0, w: 0.6 }) + t(382, 238, '박막 ≈ 1/100', { size: 13, c: C.orange, b: 1 });
+      s += box(256, 237, 120, 2, { fill: C.orange, c: C.orange, r: 0, w: 0.6 }) + t(382, 238, '박막 예시', { size: 13, c: C.orange, b: 1 });
       return F.svg(480, 266, s);
     } },
 
@@ -1014,7 +1026,7 @@ var FIGS = (function () {
     } },
 
   equiv: { cards: ['2|직렬저항 · 병렬저항'],
-    cap: '태양전지 등가회로 — 직렬저항 Rs 는 작을수록, 병렬(누설)저항 Rsh 는 클수록 좋다. 손실은 병렬저항 쪽이 더 크다',
+    cap: '태양전지 등가회로 — 직렬저항 Rs 는 작을수록, 병렬(누설)저항 Rsh 는 클수록 좋다. 두 저항의 영향은 운전점에 따라 달라진다',
     draw: function () {
       var s = '', T = 60, B = 190;
       s += line(70, T, 300, T, { w: 1.8 }) + line(70, B, 440, B, { w: 1.8 });
@@ -1029,7 +1041,7 @@ var FIGS = (function () {
       s += t(160, 214, '다이오드', { a: 'm', size: 14, b: 1 });
       s += t(254, 110, 'Rsh', { b: 1, c: C.blue, size: 16 }) + t(254, 142, '병렬저항\n(누설)', { b: 1, c: C.blue, size: 13 });
       s += t(350, 36, '직렬저항 Rs', { a: 'm', b: 1, c: C.red, size: 15 }) + t(350, 86, '0.5Ω 이하', { a: 'm', size: 13, c: C.sub, b: 1 });
-      s += t(240, 248, '출력 손실은 병렬저항 쪽이 더 크다', { a: 'm', size: 15, b: 1, ans: 1 });
+      s += t(240, 248, '출력 두 저항의 영향은 운전점에 따라 달라진다', { a: 'm', size: 15, b: 1, ans: 1 });
       return F.svg(480, 266, s);
     } },
 
@@ -1060,7 +1072,7 @@ var FIGS = (function () {
     } },
 
   diodepos: { cards: ['2|배선 · 극성 · 다이오드', '4|역류방지 소자'],
-    cap: '다이오드 자리 — 바이패스는 모듈마다(우회로), 역류방지는 직렬군마다 접속함 안에(되돌아옴 차단)',
+    cap: '다이오드 자리 — 바이패스는 셀 묶음을 우회하고 역류방지는 되돌아오는 전류를 막는다',
     draw: function () {
       var s = '', xs = [70, 160];
       xs.forEach(function (x, si) {
@@ -1082,7 +1094,7 @@ var FIGS = (function () {
       s += F.poly([[312, 46], [400, 46], [400, 104]], { c: C.red, w: 1.8 }) + F.poly([[312, 226], [400, 226], [400, 170]], { c: C.blue, w: 1.8 });
       s += box(360, 104, 80, 66, { fill: C.greenL, c: C.green, label: '인버터', size: 15 });
       s += t(410, 30, '(+) 적색', { a: 'm', size: 13, b: 1, c: C.red }) + t(410, 244, '(−) 청색', { a: 'm', size: 13, b: 1, c: C.blue });
-      s += callout(58, 204, 20, 262, '바이패스 — 모듈마다', { a: 's', c: C.green, tc: C.green, b: 1, size: 14, ans: 1 });
+      s += callout(58, 204, 20, 262, '바이패스 — 우회로', { a: 's', c: C.green, tc: C.green, b: 1, size: 14, ans: 1 });
       s += callout(272, 66, 272, 92, '역류방지', { a: 'm', c: C.purple, tc: C.purple, b: 1, size: 14, ans: 1 });
       s += t(272, 110, '직렬군마다', { a: 'm', size: 13, c: C.purple, b: 1 });
       return F.svg(480, 280, s);
@@ -1168,7 +1180,7 @@ var FIGS = (function () {
     } },
 
   invckt: { cards: ['3|회로방식 3가지'],
-    cap: '인버터 회로방식 — 변압기가 크면 안전하지만 무겁고, 변압기가 없으면 가볍고 효율이 높지만 절연이 불완전하다',
+    cap: '인버터 회로방식 — 변압기 사용 여부에 따라 전기적 분리 방식이 달라진다. 보호 설계를 확인한다.',
     draw: function () {
       var s = '';
       function blk(x, y, w, lab) { return box(x, y, w, 34, { fill: C.greenL, c: C.green, label: lab, size: 13 }); }
@@ -1231,37 +1243,14 @@ var FIGS = (function () {
       return F.svg(480, 296, s);
     } },
 
-  island: { cards: ['3|인버터의 기능', '6|운영 방법과 조작 순서'],
-    cap: '단독운전 방지 — 계통이 정전되면 인버터가 0.5초 안에 멈춰 배전선로로 전기를 보내지 않고, 복구 5분 뒤 다시 들어간다',
-    draw: function () {
-      var s = '';
-      s += panel(16, 40, 52, 40, 3, 2);
-      s += arrow(72, 60, 100, 60, { w: 1.6, head: 8 });
-      s += box(102, 40, 80, 40, { fill: C.greenL, c: C.green, label: '인버터', size: 15 });
-      s += line(184, 60, 226, 60, { w: 1.8 });
-      /* 열린 개폐기 */
-      s += dot(226, 60, 4) + line(226, 60, 252, 44, { c: C.red, w: 2.4 }) + dot(256, 60, 4);
-      s += line(256, 60, 400, 60, { c: C.sub, w: 1.8, dash: '6 4' });
-      s += poly([[430, 26], [414, 96], [446, 96]], { close: 1, fill: 'none', c: C.sub, w: 1.6 }) + line(410, 44, 450, 44, { c: C.sub, w: 1.6 });
-      s += t(430, 112, '계통', { a: 'm', b: 1, size: 14, c: C.sub });
-      s += line(318, 42, 342, 78, { c: C.red, w: 3 }) + line(342, 42, 318, 78, { c: C.red, w: 3 });
-      s += t(330, 98, '정전', { a: 'm', b: 1, size: 15, c: C.red });
-      s += t(239, 98, '분리', { a: 'm', b: 1, size: 14, c: C.red });
-      s += t(142, 104, '단독운전 검출', { a: 'm', b: 1, size: 14, c: C.green });
-      /* 시간 띠 */
-      var y = 176;
-      s += arrow(24, y, 464, y, { w: 1.6, head: 9 });
-      [[40, '정전'], [110, '인버터 정지'], [260, '계통 복구'], [410, '재투입']].forEach(function (a) { s += line(a[0], y - 8, a[0], y + 8, { w: 2 }) + t(a[0], y + 24, a[1], { a: 'm', size: 13, b: 1 }); });
-      s += F.dim(40, y - 20, 110, y - 20, '0.5초 이내', { size: 14, ans: 1 });
-      s += F.dim(260, y - 20, 410, y - 20, '5분 뒤', { size: 14, ans: 1 });
-      s += t(240, 238, '정전 때 배전선로로 역송하지 않게 막는 기능', { a: 'm', size: 13, c: C.sub, b: 1 });
-      return F.svg(480, 256, s);
-    } },
+  island: { cards: ['3|인버터의 기능', '6|발전량과 이상 기록 읽기'],
+    cap: "일반 계통연계형 인버터는 정전 중 외부 선로에 계속 전력을 공급하지 않도록 보호한다.",
+    draw: function(){ return compareNotes("단독운전 방지 · 모의 기록", [["계통 이상", "단독운전 여부 검출"], ["보호", "외부 계통에 전력 공급 중지"], ["복구 검토", "기기와 연계 조건별 보호 설정 확인"]]); } },
 
   /* ═══════════ 05 관련 기기 및 부품 ═══════════ */
 
   bypass: { cards: ['4|바이패스 소자'],
-    cap: '바이패스 다이오드 — 그늘진 모듈은 저항이 커져 발열한다. 전류가 다이오드로 돌아가 스트링이 계속 발전한다',
+    cap: '바이패스 다이오드 — 일부 셀의 역방향 전압에 따른 국부 발열 위험을 낮추기 위해 우회 경로를 제공한다',
     draw: function () {
       var s = '', xs = [30, 180, 330], y = 96;
       xs.forEach(function (x, i) {
@@ -1278,13 +1267,13 @@ var FIGS = (function () {
       s += F.path('M196,44 Q235,34 274,44', { c: C.orange, w: 2.4 });
       s += t(235, 22, '전류가 다이오드(우회로)로 돌아간다', { a: 'm', b: 1, size: 14, c: C.orange, ans: 1 });
       s += callout(270, 62, 336, 186, '바이패스 다이오드', { a: 's', c: C.green, tc: C.green, b: 1, size: 14 });
-      s += callout(210, 150, 150, 186, '저항 ↑ · 발열', { a: 'e', c: C.red, tc: C.red, b: 1, size: 14, ans: 1 });
-      s += t(240, 222, '모듈마다 · 역내압은 스트링 최대출력 동작전압의 1.5배 이상', { a: 'm', size: 13, b: 1, c: C.sub });
+      s += callout(210, 150, 150, 186, '발열 위험', { a: 'e', c: C.red, tc: C.red, b: 1, size: 14, ans: 1 });
+      s += t(240, 222, '우회한 셀 묶음의 출력은 줄어든다', { a: 'm', size: 13, b: 1, c: C.sub });
       return F.svg(480, 240, s);
     } },
 
   spd: { cards: ['4|피뢰 소자 · 서지보호장치(SPD)'],
-    cap: 'SPD(서지보호장치) 자리 — 스트링마다(접속함), 기기의 입·출력부. 접지까지 도체는 0.5m 이하로 짧게',
+    cap: 'SPD(서지보호장치) 자리 — 계통도에서 접속 위치를 읽는다. 실제 설계는 적용 조건을 확인한다.',
     draw: function () {
       var s = '', Y = 70;
       s += panel(14, 48, 50, 44, 3, 2);
@@ -1300,8 +1289,8 @@ var FIGS = (function () {
       s += spdAt(150, '') + spdAt(236, '입력부') + spdAt(362, '출력부');
       s += t(150, 22, '스트링마다', { a: 'm', size: 14, b: 1, c: C.orange, ans: 1 });
       s += F.dim(124, 108, 124, 166, '', {});
-      s += t(118, 140, '0.5m 이하', { a: 'e', size: 13, b: 1, c: C.red, ans: 1 });
-      s += t(240, 236, '갖출 것 — 동작전압 낮게 · 응답 빠르게 · 정전용량 작게 · 서지내량 크게', { a: 'm', size: 13, b: 1, c: C.sub });
+      s += t(118, 140, '접속선', { a: 'e', size: 13, b: 1, c: C.red, ans: 1 });
+      s += t(240, 236, '정상 사용전압과 보호 대상의 내전압을 함께 검토한다', { a: 'm', size: 13, b: 1, c: C.sub });
       return F.svg(480, 256, s);
     } },
 
@@ -1428,7 +1417,7 @@ var FIGS = (function () {
   /* ═══════════ 06 태양광발전 시공 ═══════════ */
 
   azimuth: { cards: ['5|현장여건 분석 · 자재 검수 · 안전'],
-    cap: '설치 방위각 — 정남향을 기준으로 ±45° 안. 그늘(음영)이 없는 자리를 고른다',
+    cap: '설치 방위각 — 정남을 기준으로 양쪽 45°를 비교한 예다. 음영도 함께 살핀다',
     draw: function () {
       var s = '', cx = 240, cy = 118, R = 92;
       var a0 = Math.PI / 2 - Math.PI / 4, a1 = Math.PI / 2 + Math.PI / 4;
@@ -1440,13 +1429,13 @@ var FIGS = (function () {
       s += arrow(cx, cy, cx, cy + R - 6, { c: C.green, w: 3 });
       s += F.g(panel(-24, -8, 48, 16, 3, 1), { x: cx, y: cy });
       s += t(cx + R + 6, cy + 70, '+45°', { b: 1, c: C.green, ans: 1 }) + t(cx - R - 6, cy + 70, '−45°', { a: 'e', b: 1, c: C.green, ans: 1 });
-      s += t(16, 30, '정남향 ±45°', { b: 1, size: 18, c: C.green, ans: 1 });
+      s += t(16, 30, '예시 ±45°', { b: 1, size: 18, c: C.green, ans: 1 });
       s += t(16, 56, '현장여건: 방위각·경사각\n음영 · 연계점', { size: 13, b: 1, c: C.sub, v: 'top' });
       return F.svg(480, 240, s);
     } },
 
   found: { cards: ['5|기초 · 설치장소 · 어레이 설계'],
-    cap: '기초의 종류 — 파일(암반까지 박음) · 온통(두꺼운 판 하나) · 독립(기둥마다) · 연속(벽을 따라 길게)',
+    cap: '기초의 종류 — 파일(말뚝) · 온통(두꺼운 판 하나) · 독립(기둥마다) · 연속(벽을 따라 길게)',
     draw: function () {
       var s = '';
       function ground(ox, oy) { return box(ox, oy, 200, 70, { fill: '#f5ecdf', c: '#f5ecdf', r: 0, w: 0 }) + line(ox, oy, ox + 200, oy, { w: 1.6 }); }
@@ -1483,36 +1472,11 @@ var FIGS = (function () {
     } },
 
   buried: { cards: ['5|인버터 설치 · 케이블 · 전압강하'],
-    cap: '지중 배선 — 중량물 압력을 받는 곳은 1.0m 이상, 받지 않는 곳은 0.6m 이상 묻는다. 30m 를 넘으면 중간에 지중함',
-    draw: function () {
-      var s = '';
-      function sec(ox, depth, lab, heavy) {
-        var g = box(ox, 70, 200, 130, { fill: '#f5ecdf', c: '#f5ecdf', r: 0, w: 0 }) + line(ox, 70, ox + 200, 70, { w: 2 });
-        var y = 70 + depth * 100;
-        g += F.circle(ox + 120, y, 9, { fill: C.orangeL, c: C.orange, w: 1.8 });
-        g += F.dim(ox + 60, 70, ox + 60, y, '', {}) + t(ox + 66, 70 + depth * 50, lab, { b: 1, size: 15, c: C.red, ans: 1 });
-        if (heavy) {
-          g += box(ox + 110, 34, 64, 26, { fill: C.blueL, c: C.blue, r: 4, w: 1.6 }) + box(ox + 90, 42, 24, 18, { fill: C.blueL, c: C.blue, r: 3, w: 1.6 });
-          g += F.circle(ox + 104, 62, 7, { fill: C.ink, c: C.ink }) + F.circle(ox + 160, 62, 7, { fill: C.ink, c: C.ink });
-        } else {
-          for (var i = 0; i < 6; i++) g += F.path('M' + (ox + 100 + i * 12) + ',70 l4,-12 M' + (ox + 104 + i * 12) + ',70 l4,-8', { c: C.green, w: 1.4 });
-        }
-        return g;
-      }
-      s += sec(20, 1.0, '1.0m', true) + t(120, 26, '중량물 압력을 받는 곳', { a: 'm', size: 14, b: 1 });
-      s += sec(260, 0.6, '0.6m', false) + t(360, 26, '압력 우려가 없는 곳', { a: 'm', size: 14, b: 1 });
-      s += divider(240, 16, 206);
-      /* 긴 배관 */
-      var y = 234;
-      s += line(20, y, 460, y, { c: C.orange, w: 4 });
-      s += box(226, y - 16, 28, 32, { fill: C.grayL, r: 3, w: 1.6 });
-      s += t(240, y + 28, '지중함', { a: 'm', size: 13, b: 1 });
-      s += t(100, y - 14, '30m 를 넘으면', { a: 'm', size: 13, b: 1, c: C.sub });
-      return F.svg(480, 276, s);
-    } },
+    cap: "깊이와 보호 방법은 매설 방식, 압력과 현장 조건에 맞춰 규정과 도면을 확인한다.",
+    draw: function(){ return compareNotes("지중 배선 구간의 설계 조건", [["설계도", "지중 전선로의 경로와 설치 방식"], ["현장 조건", "차량 통행 · 지면 압력 · 주변 매설물"], ["판단 근거", "현행 규정과 해당 현장의 승인 도면"]]); } },
 
   earth: { cards: ['5|접지'],
-    cap: '접지 — 모듈 프레임·지지대·접속함·인버터 외함 같은 금속 부분은 접지하고, 어레이~인버터 직류전로는 원칙적으로 접지하지 않는다',
+    cap: '접지 — 모듈 프레임·지지대·접속함·인버터 외함 같은 금속 부분은 접지하고, 직류전로의 접지 방식은 설계 조건을 확인한다',
     draw: function () {
       var s = '', G = 206;
       s += F.g(poly([[0, 0], [110, -40], [118, -26], [8, 14]], { close: 1, fill: '#1e3a8a', c: C.ink, w: 1.6 }), { x: 26, y: 96 });
@@ -1522,7 +1486,7 @@ var FIGS = (function () {
       /* 직류전로 */
       s += F.poly([[128, 84], [160, 84], [160, 100], [190, 100]], { c: C.red, w: 1.8 }) + F.poly([[128, 94], [150, 94], [150, 124], [190, 124]], { c: C.blue, w: 1.8 });
       s += line(260, 100, 320, 100, { c: C.red, w: 1.8 }) + line(260, 124, 320, 124, { c: C.blue, w: 1.8 });
-      s += t(290, 52, '직류전로 — 비접지', { a: 'm', b: 1, size: 14, c: C.red, ans: 1 });
+      s += t(290, 52, '예시 · 비접지 전로', { a: 'm', b: 1, size: 14, c: C.red, ans: 1 });
       s += line(290, 60, 290, 96, { c: C.red, w: 1, dash: '3 3' });
       /* 접지선 */
       var pts = [[126, 150], [225, 150], [360, 152]];
@@ -1538,69 +1502,16 @@ var FIGS = (function () {
   /* ═══════════ 07 태양광발전시스템 운영 ═══════════ */
 
   kwruler: { cards: ['6|용량으로 갈리는 숫자들'],
-    cap: '용량으로 갈리는 숫자 — 100 · 250 · 1,000 · 3,000 kW 에서 무엇이 바뀌는지 (눈금은 로그)',
-    draw: function () {
-      var s = '', ox = 40, W = 400;
-      function X(kw) { return ox + W * (Math.log(kw) / Math.LN10 - 2) / 2; }
-      s += line(ox, 130, ox + W, 130, { w: 3 });
-      var ms = [
-        [100, '100', ['연계전압', '미만 단상 220V', '이상 3상 22.9kV'], -1, C.blue],
-        [250, '250', ['안전관리', '미만 개인대행자'], 1, C.purple],
-        [1000, '1,000', ['이하 한전 직접거래', '이상 상주 안전관리자'], -1, C.green],
-        [3000, '3,000', ['사업 허가', '초과 장관(전기위원회)', '이하 시·도지사'], 1, C.orange],
-        [10000, '10,000', ['이상', '공사 전 인가'], -1, C.red]
-      ];
-      ms.forEach(function (m) {
-        var x = X(m[0]), up = m[3] < 0;
-        s += F.circle(x, 130, 7, { fill: m[4], c: m[4] });
-        s += t(x, up ? 150 : 110, m[1], { a: 'm', b: 1, size: 15, c: m[4], ans: m[0] === 1000 || m[0] === 3000 });
-        var y0 = up ? 176 : 22;
-        m[2].forEach(function (l, i) { s += t(Math.min(Math.max(x, 60), 424), y0 + i * 18, l, { a: 'm', size: i ? 12 : 13, b: 1, c: i ? C.ink : m[4] }); });
-      });
-      return F.svg(480, 240, s);
-    } },
+    cap: "전기사업법 시행규칙 제4조의 구분이다. 계통연계 전압은 별도 조건을 검토한다.",
+    draw: function(){ return compareNotes("발전사업 허가 신청서 제출처", [["3,000 kW 이하", "시·도지사"], ["3,000 kW 초과", "기후에너지환경부장관"], ["계통연계", "3상 저압·특고압 등 연계 조건 별도 확인"]]); } },
 
-  onoff: { cards: ['6|운영 방법과 조작 순서'],
-    cap: '긴급 점검 순서 — 끌 때는 접속함 차단기 → 인버터, 켤 때는 거꾸로 인버터 → 차단기',
-    draw: function () {
-      var s = '';
-      function st(x, y, lab, fill, c, n) { return box(x, y, 104, 40, { fill: fill, c: c, label: lab, size: 13 }) + F.num(x + 4, y + 2, n, { c: c, r: 10, size: 12 }); }
-      s += t(20, 26, '끌 때 (off)', { b: 1, size: 15, c: C.red }) + t(460, 26, '켤 때 (on)', { a: 'e', b: 1, size: 15, c: C.green });
-      s += st(16, 44, '접속함 차단기', C.redL, C.red, 1);
-      s += st(76, 110, '인버터', C.redL, C.red, 2);
-      s += box(188, 170, 104, 40, { fill: C.grayL, label: '점검', size: 15 });
-      s += st(300, 110, '인버터', C.greenL, C.green, 3);
-      s += st(360, 44, '접속함 차단기', C.greenL, C.green, 4);
-      s += arrow(70, 86, 108, 108, { c: C.red, w: 1.8 }) + arrow(150, 152, 196, 170, { c: C.red, w: 1.8 });
-      s += arrow(286, 170, 330, 152, { c: C.green, w: 1.8 }) + arrow(372, 108, 410, 86, { c: C.green, w: 1.8 });
-      s += line(240, 40, 240, 160, { c: C.grayM, w: 1.2, dash: '4 4' }) + t(240, 30, '거울처럼 반대', { a: 'm', size: 13, b: 1, c: C.sub, ans: 1 });
-      s += t(240, 236, '운전 시작: 교류 차단기 먼저 on → 직류 on → 5분 뒤 인버터 정상 확인', { a: 'm', size: 12, b: 1, c: C.sub });
-      return F.svg(480, 252, s);
-    } },
+  onoff: { cards: ['6|발전량과 이상 기록 읽기'],
+    cap: "학생은 이상 상태를 보고하고 실제 설비를 조작하지 않는다.",
+    draw: function(){ return compareNotes("이상 기록을 본 학생의 행동", [["멈춤", "접근과 조작을 중지한다"], ["보고", "시간·위치·표시를 교사에게 알린다"], ["담당자 확인", "유자격자가 현장 절차에 따라 확인한다"]]); } },
 
   megger: { cards: ['6|점검의 종류와 주기', '7|절연저항 · 측정 기준'],
-    cap: '절연저항 측정 — 절연저항계(메거)로 DC 500V 를 걸어 모듈–접지 0.2MΩ 이상, 출력단자–접지 1MΩ 이상인지 본다',
-    draw: function () {
-      var s = '';
-      s += F.g(poly([[0, 0], [130, -46], [138, -32], [8, 14]], { close: 1, fill: '#1e3a8a', c: C.ink, w: 1.6 }), { x: 24, y: 104 });
-      s += box(20, 104, 150, 8, { fill: C.sub, c: C.ink, r: 2, w: 1 });
-      s += line(40, 112, 40, 150, { w: 2, c: C.sub }) + line(150, 112, 150, 150, { w: 2, c: C.sub });
-      s += line(20, 150, 180, 150, { w: 1.6 }) + earthSym(100, 150);
-      /* 메거 */
-      s += box(300, 40, 150, 100, { fill: C.grayL, r: 12, w: 1.8 });
-      s += t(375, 58, '절연저항계', { a: 'm', b: 1, size: 15, halo: false });
-      s += F.path('M339,112 A36,36 0 0,1 411,112', { c: C.ink, w: 1.6 }) + line(375, 112, 396, 86, { c: C.red, w: 2.2 }) + dot(375, 112, 4);
-      s += t(375, 128, 'MΩ', { a: 'm', b: 1, size: 14, halo: false });
-      s += F.circle(315, 150, 7, { fill: C.red, c: C.red }) + F.circle(435, 150, 7, { fill: C.ink, c: C.ink });
-      s += t(327, 166, 'L', { b: 1 }) + t(447, 166, 'E', { b: 1 });
-      s += F.poly([[315, 157], [315, 190], [214, 190], [214, 66], [164, 66]], { c: C.red, w: 1.8 });
-      s += F.poly([[435, 157], [435, 212], [100, 212], [100, 168]], { c: C.ink, w: 1.8 });
-      s += t(222, 120, '출력단자(L)', { size: 13, b: 1, c: C.red }) + t(270, 226, '접지(E)', { a: 'm', size: 13, b: 1 });
-      s += t(20, 26, 'DC 500V', { b: 1, size: 16, c: C.orange });
-      s += t(20, 252, '모듈–접지 0.2MΩ 이상', { size: 13, b: 1, c: C.blue, ans: 1 });
-      s += t(250, 252, '출력단자–접지 1MΩ 이상', { size: 13, b: 1, c: C.blue, ans: 1 });
-      return F.svg(480, 270, s);
-    } },
+    cap: "시험 조건과 적용 기준이 빠져 있다면 판정을 보류한다. 학생은 기록만 본다.",
+    draw: function(){ return compareNotes("절연저항 기록 확인", [["대상", "어느 전로의 기록인가"], ["조건", "시험 조건과 측정 시점은 같은가"], ["판정", "해당 설비의 기준과 결과를 대조했는가"]]); } },
 
   pyrano: { cards: ['6|계측기구와 표시장치'],
     cap: '일사계 — 유리 돔 안의 흑체 수광판이 빛을 거의 다 흡수해 열로 바꾸고, 열전대가 그 온도를 전기신호로 바꾼다',
@@ -1641,42 +1552,17 @@ var FIGS = (function () {
   /* ═══════════ 08 유지보수 ═══════════ */
 
   stairs: { cards: ['7|점검의 종류와 주기'],
-    cap: '정기점검 횟수 — 설비용량이 커질수록 한 달에 1 · 2 · 3 · 4회 이상으로 늘어난다',
-    draw: function () {
-      var s = '', ox = 60, oy = 200, rows = [['300kW 이하', 1], ['500kW 이하', 2], ['700kW 이하', 3], ['1,000kW 이하', 4]];
-      rows.forEach(function (r, i) {
-        var x = ox + i * 96, h = r[1] * 34;
-        s += box(x, oy - h, 84, h, { fill: i === 0 ? C.blue : C.blueL, c: C.blue, r: 4, w: 1.4 });
-        s += t(x + 42, oy - h - 14, '월 ' + r[1] + '회', { a: 'm', b: 1, size: 16, c: C.blue, ans: i < 2 });
-        s += t(x + 42, oy + 18, r[0], { a: 'm', size: 13, b: 1 });
-      });
-      s += line(ox - 10, oy, ox + 390, oy, { w: 1.6 });
-      s += t(20, 30, '일상점검 1개월 · 육안   정기검사 4년   임시점검 = 사고 때', { size: 13, b: 1, c: C.sub });
-      return F.svg(480, 236, s);
-    } },
+    cap: "점검 주기는 적용 규정과 설비별 관리계획을 먼저 대조한다.",
+    draw: function(){ return compareNotes("점검 기록에서 찾을 단서", [["일상점검", "평상시 상태를 확인한 기록"], ["정기점검", "정한 주기에 따라 확인한 기록"], ["임시점검", "이상 발생 뒤 추가로 확인한 기록"]]); } },
 
   vocisc: { cards: ['7|고장진단 — 개방전압과 단락전류'],
-    cap: '고장진단 — 개방전압은 직류전압계를 걸어서, 단락전류는 직류전류계로 단자를 이어서 잰다',
-    draw: function () {
-      var s = '';
-      function string(x) { var g = ''; for (var i = 0; i < 3; i++) g += panel(x, 50 + i * 42, 56, 36, 3, 2); return g + line(x + 28, 86, x + 28, 92, { w: 1.4 }) + line(x + 28, 128, x + 28, 134, { w: 1.4 }); }
-      s += t(120, 24, '개방전압 Voc', { a: 'm', b: 1, size: 16, c: C.blue, ans: 1 });
-      s += string(40);
-      s += F.poly([[68, 50], [68, 36], [170, 36], [170, 96]], { c: C.red, w: 1.8 }) + meter(170, 112, 'V', { c: C.blue, fill: C.blueL }) + F.poly([[170, 128], [170, 190], [68, 190], [68, 176]], { c: C.blue, w: 1.8 });
-      s += t(120, 214, '직류전압계 (교류 ✕)', { a: 'm', size: 14, b: 1 });
-      s += divider(240, 16, 232);
-      s += t(360, 24, '단락전류 Isc', { a: 'm', b: 1, size: 16, c: C.orange });
-      s += string(280);
-      s += F.poly([[308, 50], [308, 36], [410, 36], [410, 96]], { c: C.red, w: 1.8 }) + meter(410, 112, 'A', { c: C.orange, fill: C.orangeL }) + F.poly([[410, 128], [410, 190], [308, 190], [308, 176]], { c: C.blue, w: 1.8 });
-      s += t(360, 214, '직류전류계 → 모듈 이상 여부', { a: 'm', size: 14, b: 1 });
-      s += t(240, 246, '재는 때 — 맑은 날, 해가 남쪽에 있을 때 전후 1시간', { a: 'm', size: 13, b: 1, c: C.sub });
-      return F.svg(480, 262, s);
-    } },
+    cap: "학생은 I-V 곡선과 기록만 읽는다. 모듈의 단자를 직접 연결하지 않는다.",
+    draw: function(){ return compareNotes("개방전압과 단락전류", [["개방전압 Voc", "전류가 0인 지점의 전압"], ["단락전류 Isc", "전압이 0인 지점의 전류"], ["기록 대조", "같은 일사·온도 조건에서 비교한다"]]); } },
 
   /* ═══════════ 09 안전관리 ═══════════ */
 
-  ppe: { cards: ['8|보호구와 방호구 — 7,000 vs 25,000'],
-    cap: '보호구는 작업자 몸에(7,000V 이하), 방호구는 전로의 충전부에 씌운다(25,000V 이하)',
+  ppe: { cards: ['8|절연용 보호구와 방호구의 구분'],
+    cap: '절연용 보호구는 사람이 착용하고 방호구는 충전부 등에 설치한다. 종류와 정격을 대조한다.',
     draw: function () {
       var s = '';
       /* 사람 */
@@ -1692,7 +1578,7 @@ var FIGS = (function () {
       s += callout(x + 52, 146, 160, 120, '고무장갑', { a: 's', size: 14, b: 1 });
       s += callout(x + 26, 204, 160, 196, '고무절연장화', { a: 's', size: 14, b: 1 });
       s += t(110, 24, '절연용 보호구 — 몸에', { a: 'm', b: 1, size: 15, c: C.orange }) ;
-      s += t(110, 250, '7,000V 이하', { a: 'm', b: 1, size: 16, c: C.orange, ans: 1 });
+      s += t(110, 250, '기기별 정격 대조', { a: 'm', b: 1, size: 16, c: C.orange, ans: 1 });
       s += divider(250, 16, 262);
       /* 전주 */
       var pole = line(370, 60, 370, 200, { w: 8, c: C.sub }) + line(300, 80, 440, 80, { w: 5, c: C.sub });
@@ -1704,37 +1590,13 @@ var FIGS = (function () {
       s += F.g(pole, { y: 18 });
       s += t(424, 176, '고무판 · 절연관\n절연시트', { a: 'm', size: 13, b: 1, c: C.green });
       s += t(370, 24, '절연용 방호구 — 충전부에', { a: 'm', b: 1, size: 15, c: C.green });
-      s += t(370, 250, '25,000V 이하', { a: 'm', b: 1, size: 16, c: C.green, ans: 1 });
+      s += t(370, 250, '제품 표시 확인', { a: 'm', b: 1, size: 16, c: C.green, ans: 1 });
       return F.svg(480, 268, s);
     } },
 
-  lockout: { cards: ['8|정전작업 5단계와 활선작업', '7|점검작업 시 주의사항'],
-    cap: '정전작업 5단계 — 전원차단 → 투입방지 → 무전압 확인 → 단락접지 → 작업장소 보호',
-    draw: function () {
-      var s = '', X = [48, 140, 232, 324, 416], y = 70;
-      /* ① 차단 */
-      s += dot(30, y, 4) + line(30, y, 58, y - 18, { c: C.red, w: 2.6 }) + dot(66, y, 4);
-      /* ② 투입방지 — 자물쇠 */
-      s += F.path('M130,' + (y - 8) + ' v-10 a10,10 0 0,1 20,0 v10', { w: 2.4 }) + box(124, y - 8, 32, 26, { fill: C.orangeL, c: C.orange, r: 4, w: 1.6 });
-      s += box(158, y + 6, 20, 14, { fill: C.yellowL, c: C.orange, r: 2, w: 1 });
-      /* ③ 검전기 */
-      s += F.g(box(-6, -30, 12, 58, { fill: C.grayL, r: 5, w: 1.6 }) + F.circle(0, -34, 6, { fill: C.greenL, c: C.green }), { x: 232, y: y + 4, r: 20 });
-      s += line(206, y + 24, 258, y + 24, { w: 2 });
-      /* ④ 단락접지 */
-      s += line(300, y - 18, 300, y + 4, { w: 2 }) + line(324, y - 18, 324, y + 4, { w: 2 }) + line(348, y - 18, 348, y + 4, { w: 2 });
-      s += line(300, y + 4, 348, y + 4, { c: C.green, w: 2.4 }) + line(324, y + 4, 324, y + 16, { c: C.green, w: 2.4 }) + earthSym(324, y + 16, { c: C.green });
-      /* ⑤ 보호 — 방책 */
-      s += line(392, y + 24, 392, y - 14, { w: 2 }) + line(440, y + 24, 440, y - 14, { w: 2 });
-      s += box(388, y - 14, 56, 10, { fill: C.orange, c: C.orange, r: 2, w: 1 }) + box(388, y + 4, 56, 10, { fill: C.orange, c: C.orange, r: 2, w: 1 });
-      var lab = ['전원차단', '투입방지', '무전압 확인', '단락접지', '작업장소 보호'];
-      lab.forEach(function (l, i) {
-        s += F.num(X[i], 128, i + 1, { c: C.blue });
-        s += t(X[i], 156, l, { a: 'm', b: 1, size: 14, ans: 1 });
-        if (i < 4) s += arrow(X[i] + 16, 128, X[i + 1] - 16, 128, { w: 1.4, head: 8 });
-      });
-      s += t(240, 190, '작업 후 설치한 접지선은 반드시 뗀다 — 5단계에는 없다', { a: 'm', size: 13, b: 1, c: C.sub });
-      return F.svg(480, 208, s);
-    } },
+  lockout: { cards: ['8|전기 안전 기록과 법령 표 읽기', '7|점검작업 시 주의사항'],
+    cap: "산업안전보건기준 제319조제2항의 전로 차단 절차를 대조한다. 작업은 유자격자만 한다.",
+    draw: function(){ return compareNotes("정전전로 작업 · 기록 대조", [["① → ②", "도면 등으로 전원 확인 후 차단·개방 확인"], ["③ → ④", "잠금과 꼬리표 · 전기위험 시 잔류전하 방전"], ["⑤ → ⑥", "검전기로 확인 · 위험 우려 시 단락접지"]]); } },
 
   /* ═══════════ 10 신재생에너지 관련 법규 ═══════════ */
 
@@ -1757,7 +1619,7 @@ var FIGS = (function () {
     } },
 
   market: { cards: ['9|전기사업법'],
-    cap: '전력 거래 — 발전사업자는 전력시장을 거쳐 판매사업자에게 판다. 신재생 1,000kW 이하는 시장을 거치지 않고 거래할 수 있다',
+    cap: '전력 거래 — 발전사업자는 전력시장을 거쳐 판매사업자에게 판다. 시장 밖 거래 가능 여부는 계약과 법령상 요건을 별도 확인한다',
     draw: function () {
       var s = '';
       s += box(14, 70, 100, 56, { fill: C.greenL, c: C.green, label: '발전사업자', size: 14 });
@@ -1768,34 +1630,15 @@ var FIGS = (function () {
       s += box(320, 70, 100, 56, { fill: C.grayL, label: '전기판매\n사업자', size: 14 });
       s += arrow(422, 98, 446, 98, { w: 2 }) + lamp(460, 98);
       s += F.route([[64, 128], [64, 188], [370, 188], [370, 130]], { c: C.orange, w: 2.2, dash: '6 4' });
-      s += t(217, 206, '신재생 1,000kW 이하 — 시장을 거치지 않고 거래', { a: 'm', size: 14, b: 1, c: C.orange, ans: 1 });
+      s += t(217, 206, '별도 거래는 계약 조건과 적용 요건을 확인한다', { a: 'm', size: 14, b: 1, c: C.orange, ans: 1 });
       s += t(219, 44, '「발전사업」 = 전력시장을 통해 판매사업자에게 공급', { a: 'm', size: 13, b: 1 });
       s += t(240, 238, '시장에서 직접 사는 사용자 = 수전설비 30,000kVA 이상', { a: 'm', size: 13, b: 1, c: C.sub });
       return F.svg(480, 256, s);
     } },
 
   kecearth: { cards: ['9|KEC — 접지'],
-    cap: 'KEC 접지극 — 지하 0.75m 이상에 묻고, 철주 곁이면 1m 이상 떼어 묻는다. 접지도체는 지하 0.75m ~ 지상 2m 를 합성수지관으로 덮는다',
-    draw: function () {
-      var s = '', G = 150, M = 40;   /* 지표면 y · 1m = 40 */
-      s += box(10, G, 460, 120, { fill: '#f5ecdf', c: '#f5ecdf', r: 0, w: 0 }) + line(10, G, 470, G, { w: 2 });
-      s += t(466, G - 10, '지표면', { a: 'e', size: 13, b: 1, c: C.sub });
-      /* 철주 */
-      s += box(150, 20, 16, G + 36 - 20, { fill: C.grayM, r: 2, w: 1.6 });
-      /* 합성수지관 + 접지도체 */
-      s += box(172, G - 2 * M, 12, 2 * M + 0.75 * M, { fill: C.grayL, c: C.sub, r: 3, w: 1.4 });
-      s += F.poly([[178, 50], [178, G + 0.75 * M + 6], [178 + M, G + 0.75 * M + 6], [178 + M, G + 0.75 * M + 30]], { c: C.green, w: 2.4 });
-      s += box(178 + M - 20, G + 0.75 * M + 30, 40, 10, { fill: C.green, c: C.green, r: 2, w: 1 });
-      s += t(178 + M + 26, G + 0.75 * M + 36, '접지극', { b: 1, size: 14, c: C.green });
-      /* 치수 */
-      s += F.dim(120, G, 120, G + 0.75 * M + 30, '', {}) + t(114, G + 34, '0.75m 이상', { a: 'e', b: 1, size: 14, c: C.red, ans: 1 });
-      s += F.dim(166, G + 0.75 * M + 58, 178 + M, G + 0.75 * M + 58, '', {}) + t(190, G + 0.75 * M + 76, '철주에서 1m 이상', { a: 'm', b: 1, size: 13, c: C.red, ans: 1 });
-      s += F.dim(200, G - 2 * M, 200, G, '', {}) + t(206, G - M, '지상 2m', { b: 1, size: 13, c: C.blue });
-      s += callout(184, G + 20, 290, G + 20, '합성수지관', { a: 's', size: 14, b: 1, c: C.blue, tc: C.blue }) + t(296, G + 40, '지하 0.75m ~ 지상 2m', { size: 12, b: 1, c: C.blue });
-      s += t(250, 36, '금속 수도관로(3Ω 이하)도 접지극 가능', { size: 12, b: 1, c: C.sub });
-      s += t(250, 76, '철주 밑 0.3m 이상 깊이에 묻으면\n떼지 않아도 된다', { size: 12, b: 1, c: C.sub });
-      return F.svg(480, 270, s);
-    } },
+    cap: "KEC 142.3.1의 계통 접지용 도체와 개별기기 접지선을 구분한다.",
+    draw: function(){ return compareNotes("계통 접지용 구리도체의 최소 단면적", [["저압", "6 mm²"], ["고압 이상", "16 mm²"], ["추가 검토", "고장전류 등 적용 조건을 확인한다"]]); } },
 
   };
 })();

@@ -22,3 +22,10 @@
 @media(max-width:520px){.weekly-table th,.weekly-table td{padding:5px 2px}.paper-table td,.paper-table th{padding:3px 2px}.paper-table{font-size:0.84rem}.graph{max-width:100%}.weekly-guide nav a{min-height:44px}.weekly-table table{font-size:14px}.weekly-table svg{min-width:495px}}
 
 @media print{.slide-activity-page #slide-activity-record .graph{max-height:30mm;width:auto}.slide-activity-page .weekly-table{overflow:visible}.slide-activity-page .weekly-table svg{min-width:0}.slide-activity-page #slide-activity-record .flow{margin:.4em 0;padding:.3em}.slide-activity-page #slide-activity-record .record{break-inside:avoid}}
+
+#slides > svg.graph[hidden]{display:none!important}
+#solarReview,.solar-lesson-plan{margin:12px 0;padding:10px 12px;border-radius:8px;background:#eef7f6;color:#123d46;line-height:1.55}
+#solarReview details{margin-top:8px;padding:8px 12px;background:#fff;border-radius:6px}
+#solarReview summary,.solar-lesson-plan summary{font-weight:700;cursor:pointer;padding-block:4px}
+#solarReview p,.solar-lesson-plan p,.weekly-guide h3,#slides .slide,#slides .flow{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:520px){.weekly-guide button,.weekly-guide a,.log td,.log th,.paper-table td,.paper-table th,legend{overflow-wrap:anywhere;min-width:0;max-width:100%}#slides nav a{padding:6px 8px}#slides .weekly-table{overscroll-behavior-x:contain}}
